@@ -1,66 +1,203 @@
+import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Hero } from "@/components/Hero";
 import { ReadingProgress } from "@/components/ReadingProgress";
-import { TableOfContents } from "@/components/TableOfContents";
 import { AdSlot } from "@/components/AdSlot";
 import { RelatedArticles } from "@/components/RelatedArticles";
 import { Newsletter } from "@/components/Newsletter";
 import { BackToTop } from "@/components/BackToTop";
-import { ShareButtons } from "@/components/ShareButtons";
-import { ArticleMeta } from "@/components/ArticleMeta";
-import { AuthorCard } from "@/components/AuthorCard";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import {
-  SectionTitle, TipBox, NumberedList, FeatureList, PullQuote, FeatureCard,
-} from "@/components/ContentBlocks";
-import { ECGLine } from "@/components/MedicalDecor";
+import { ECGLine, HeartIcon, CrossIcon } from "@/components/MedicalDecor";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { NavigationCards } from "@/components/NavigationCards";
 import { AboutSection } from "@/components/AboutSection";
 import { CreatorSection } from "@/components/CreatorSection";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
-import studyImg from "@/assets/study.jpg";
-import interfaceImg from "@/assets/interface.jpg";
-import flashcardsImg from "@/assets/flashcards.jpg";
-import podcastImg from "@/assets/podcast.jpg";
-import mindmapImg from "@/assets/mindmap.jpg";
-import presentationImg from "@/assets/presentation.jpg";
-import summarizeImg from "@/assets/summarize.jpg";
-
-const sectionsAr = [
-  { id: "intro", title: "المقدمة" },
-  { id: "what-is", title: "ما هو NotebookLM؟" },
-  { id: "why-medical", title: "لماذا هو مثالي لطلاب الطب؟" },
-  { id: "getting-started", title: "كيف تبدأ؟" },
-  { id: "interface", title: "فهم واجهة الأداة" },
-  { id: "upload", title: "رفع المحاضرات والملفات" },
-  { id: "features", title: "أهم المميزات لطالب الطب" },
-  { id: "different", title: "ما الذي يميّزه عن غيره؟" },
-  { id: "conclusion", title: "الخلاصة" },
-];
-
-const sectionsEn = [
-  { id: "intro", title: "Introduction" },
-  { id: "what-is", title: "What is NotebookLM?" },
-  { id: "why-medical", title: "Why it's ideal for med students" },
-  { id: "getting-started", title: "Getting started" },
-  { id: "interface", title: "Understanding the interface" },
-  { id: "upload", title: "Uploading lecture files" },
-  { id: "features", title: "Key features for med students" },
-  { id: "different", title: "What makes it different?" },
-  { id: "conclusion", title: "Conclusion" },
-];
-
-export function HomePage() {
+/** Featured article card shown on homepage */
+function FeaturedGuide() {
   const { locale } = useI18n();
   const isAr = locale === "ar";
-  const sections = isAr ? sectionsAr : sectionsEn;
-  const ARTICLE_TITLE = isAr
-    ? "الدليل الشامل لاستخدام NotebookLM لطلاب الطب في 2026"
-    : "The Complete Guide to NotebookLM for Medical Students 2026";
 
+  return (
+    <section className="relative py-20 lg:py-28 border-t border-border/60 overflow-hidden">
+      <CrossIcon className="absolute top-12 start-8 w-10 h-10 text-[var(--gold-soft)] opacity-15 hidden lg:block" />
+
+      <div className="max-w-7xl mx-auto px-6 lg:px-10">
+        {/* Section header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <p className="text-xs uppercase tracking-[0.32em] text-[var(--gold-deep)] font-semibold mb-3">
+              {isAr ? "المقالات المميزة" : "Featured Guides"}
+            </p>
+            <h2 className="text-3xl md:text-4xl font-bold text-ink">
+              {isAr ? "أحدث الأدلة الطبية" : "Latest Medical Guides"}
+            </h2>
+          </div>
+          <Link
+            href="/notebooklm-guide"
+            className="flex items-center gap-1.5 text-sm font-medium text-[var(--gold-deep)] hover:text-foreground transition-colors shrink-0"
+          >
+            {isAr ? "جميع المقالات" : "All articles"}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-4 h-4 rtl:-scale-x-100">
+              <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+        </div>
+
+        {/* Featured article card */}
+        <Link href="/notebooklm-guide" className="block group">
+          <div className="relative rounded-[2rem] border border-[var(--gold-soft)]/50 bg-card overflow-hidden card-shadow group-hover:premium-shadow group-hover:-translate-y-1 transition-all duration-400">
+            {/* Gold accent bar */}
+            <div className="h-1.5 w-full" style={{ background: "var(--gradient-gold)" }} />
+
+            <div className="p-8 md:p-12">
+              <div className="flex flex-col lg:flex-row gap-8 lg:gap-16">
+                {/* Left: content */}
+                <div className="flex-1">
+                  {/* Category + featured badge */}
+                  <div className="flex items-center gap-3 mb-5">
+                    <span
+                      className="text-[0.62rem] uppercase tracking-[0.22em] font-bold px-3 py-1 rounded-full text-white"
+                      style={{ background: "var(--gradient-gold)" }}
+                    >
+                      {isAr ? "مميّز" : "Featured"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {isAr ? "ذكاء اصطناعي للطب" : "AI for Medicine"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">·</span>
+                    <span className="text-xs text-muted-foreground">
+                      {isAr ? "12 دقائق قراءة" : "12 min read"}
+                    </span>
+                  </div>
+
+                  <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-ink leading-[1.2] mb-4">
+                    {isAr ? (
+                      <>الدليل الشامل لاستخدام <span className="gold-text font-display italic">NotebookLM</span> لطلاب الطب 2026</>
+                    ) : (
+                      <>The Complete <span className="gold-text font-display italic">NotebookLM</span> Guide for Medical Students 2026</>
+                    )}
+                  </h3>
+
+                  <ECGLine className="w-28 h-5 text-[var(--gold)] opacity-70 my-5" />
+
+                  <p className="text-foreground/70 leading-[1.9] text-[1.02rem] mb-8 max-w-2xl">
+                    {isAr
+                      ? "أتقن NotebookLM خطوة بخطوة: نظّم محاضراتك الطبية، أنشئ Flashcards تلقائيًا، اختبارات MCQ، خرائط ذهنية وبودكاست — كل شيء من ملفاتك أنت."
+                      : "Master NotebookLM step by step: organize your medical lectures, auto-generate flashcards, MCQ quizzes, mind maps, and podcasts — all from your own files."}
+                  </p>
+
+                  {/* Topics */}
+                  <div className="flex flex-wrap gap-2 mb-8">
+                    {(isAr
+                      ? ["NotebookLM", "Flashcards", "MCQ", "بودكاست", "Mind Map", "تلخيص", "الذكاء الاصطناعي"]
+                      : ["NotebookLM", "Flashcards", "MCQ Quizzes", "Podcast", "Mind Map", "Summarization", "AI Study"]
+                    ).map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-3 py-1 rounded-full text-xs font-medium text-[var(--gold-deep)] border border-[var(--gold-soft)]/50"
+                        style={{ background: "color-mix(in oklab,var(--gold) 7%,white)" }}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* CTA */}
+                  <div
+                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-white font-semibold premium-shadow group-hover:scale-[1.02] transition-transform"
+                    style={{ background: "var(--gradient-gold)" }}
+                  >
+                    {isAr ? "اقرأ الدليل الكامل" : "Read the Full Guide"}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 rtl:-scale-x-100">
+                      <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Right: visual info box */}
+                <div className="lg:w-72 flex-shrink-0">
+                  <div
+                    className="rounded-2xl p-6 h-full border border-[var(--gold-soft)]/40"
+                    style={{ background: "linear-gradient(150deg, color-mix(in oklab,var(--gold) 6%,white), var(--beige))" }}
+                  >
+                    <p className="text-xs uppercase tracking-[0.22em] text-[var(--gold-deep)] font-semibold mb-4">
+                      {isAr ? "ما ستتعلمه" : "What you'll learn"}
+                    </p>
+                    <ul className="space-y-3">
+                      {(isAr
+                        ? [
+                            "فهم واجهة NotebookLM الثلاثية",
+                            "رفع المحاضرات الطبية وتنظيمها",
+                            "إنشاء Flashcards واختبارات تلقائيًا",
+                            "تحويل المصادر إلى بودكاست",
+                            "بناء نظام مراجعة قبل الامتحان",
+                          ]
+                        : [
+                            "Master the 3-panel interface",
+                            "Upload & organize medical lectures",
+                            "Auto-generate Flashcards & MCQs",
+                            "Convert sources to podcast audio",
+                            "Build a complete pre-exam revision system",
+                          ]
+                      ).map((item) => (
+                        <li key={item} className="flex items-start gap-2.5 text-sm text-foreground/80">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 text-[var(--gold)] flex-shrink-0 mt-0.5">
+                            <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Mini ECG decoration */}
+                    <ECGLine className="w-full h-5 text-[var(--gold)] opacity-40 mt-5" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Link>
+
+        {/* Coming soon cards */}
+        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {(isAr
+            ? [
+                { title: "ملخصات طبية مركّزة", cat: "ملخصات", when: "قريبًا" },
+                { title: "أفضل أدوات AI لطلاب الطب", cat: "أدوات AI", when: "قريبًا" },
+                { title: "تقنيات المذاكرة المبنية على الأدلة", cat: "أدلة المذاكرة", when: "قريبًا" },
+              ]
+            : [
+                { title: "High-Yield Medical Summaries", cat: "Summaries", when: "Coming Soon" },
+                { title: "Best AI Tools for Medical Students", cat: "AI Tools", when: "Coming Soon" },
+                { title: "Evidence-Based Study Techniques", cat: "Study Guides", when: "Coming Soon" },
+              ]
+          ).map((a) => (
+            <div
+              key={a.title}
+              className="rounded-2xl border border-border/50 bg-card/80 p-5 soft-shadow flex items-start gap-4 opacity-70 cursor-default"
+            >
+              <span
+                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{ background: "var(--beige)", color: "var(--gold-deep)" }}
+              >
+                <HeartIcon className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs text-[var(--gold-deep)] font-medium mb-0.5">{a.cat}</p>
+                <p className="text-sm font-semibold text-ink truncate">{a.title}</p>
+                <p className="text-[0.68rem] text-muted-foreground mt-1">{a.when}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <GoldBackdrop />
@@ -71,321 +208,22 @@ export function HomePage() {
         {/* ── Hero ── */}
         <Hero />
 
-        {/* ── Navigation Cards (Forum hub) ── */}
+        {/* ── Navigation Cards / Hub ── */}
         <NavigationCards />
+
+        {/* ── Featured Guides ── */}
+        <FeaturedGuide />
+
+        {/* ── Ad slot ── */}
+        <div className="max-w-4xl mx-auto px-6 lg:px-10">
+          <AdSlot label="Sponsored" variant="compact" />
+        </div>
 
         {/* ── About the Platform ── */}
         <AboutSection />
 
-        {/* ── Creator / Owner intro ── */}
+        {/* ── Creator ── */}
         <CreatorSection />
-
-        {/* ── Ad slot ── */}
-        <div className="max-w-4xl mx-auto px-6 lg:px-10">
-          <AdSlot label={isAr ? "إعلان" : "Sponsored"} variant="compact" />
-        </div>
-
-        {/* ── NotebookLM Article ── */}
-        <article id="article" className="relative scroll-mt-24">
-          <div className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
-            <div className="mb-10">
-              <Breadcrumb
-                items={[
-                  { label: isAr ? "الرئيسية" : "Home", to: "/" },
-                  { label: isAr ? "ذكاء اصطناعي للطب" : "AI for Medicine" },
-                  { label: isAr ? "NotebookLM لطلاب الطب" : "NotebookLM for Med Students" },
-                ]}
-              />
-            </div>
-
-            <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
-              {/* Sticky TOC */}
-              <aside className="hidden lg:block lg:col-span-3">
-                <div className="sticky top-24">
-                  <TableOfContents sections={sections} />
-                  <div className="mt-10 pt-6 border-t border-border/60">
-                    <ShareButtons title={ARTICLE_TITLE} />
-                  </div>
-                </div>
-              </aside>
-
-              {/* Article body */}
-              <div className="lg:col-span-9 article-prose max-w-3xl">
-                <ArticleMeta />
-
-                {/* Section 01 */}
-                <section id="intro" className="scroll-mt-24">
-                  {isAr ? (
-                    <>
-                      <SectionTitle index="01" kicker="Introduction" title="عندما تتحوّل المعلومات إلى فوضى" />
-                      <p>
-                        كل طالب طب يعرف هذا الشعور جيدًا… تفتح محاضرة PDF، ثم تبحث عن شرح على يوتيوب،
-                        وبعدها تحفظ مقالًا طبيًا، ثم تكتب ملاحظات سريعة على الهاتف، وفجأة تجد نفسك
-                        محاصرًا بعشرات الملفات والمصادر بدون طريقة واضحة لتنظيمها أو مراجعتها بسهولة.
-                      </p>
-                      <p>
-                        ومع ضغط الكلية وكثرة المعلومات، تصبح المشكلة الحقيقية ليست في الحصول على
-                        المعلومات… بل في فهمها وتنظيمها واسترجاعها وقت الحاجة.
-                      </p>
-                      <PullQuote>
-                        وهنا يأتي دور NotebookLM — مساحة دراسة ذكية تُحوّل ملفاتك الطبية إلى نظام مذاكرة متكامل.
-                      </PullQuote>
-                      <p>
-                        NotebookLM من Google ليس مجرد أداة ذكاء اصطناعي عادية، بل هو مساعد دراسة
-                        يعمل مباشرة على المصادر التي ترفعها أنت.
-                      </p>
-                      <FeatureList items={["محاضرات الكلية PDF","الكتب الطبية","الأبحاث والدراسات","فيديوهات يوتيوب التعليمية","الملاحظات الشخصية","ملفات Google Drive","التسجيلات الصوتية"]} />
-                    </>
-                  ) : (
-                    <>
-                      <SectionTitle index="01" kicker="Introduction" title="When information becomes chaos" />
-                      <p>
-                        Every medical student knows this feeling… you open a PDF lecture, then search for a YouTube explanation,
-                        then save a research article, then jot quick notes on your phone — and suddenly you're drowning in
-                        dozens of files with no clear way to organize or review them.
-                      </p>
-                      <p>
-                        With academic pressure and information overload, the real challenge isn't finding information —
-                        it's understanding, organizing, and retrieving it when you need it.
-                      </p>
-                      <PullQuote>
-                        That's where NotebookLM comes in — an intelligent study space that transforms your medical files into a complete revision system.
-                      </PullQuote>
-                      <p>NotebookLM from Google isn't just another AI tool. It's a study assistant that works directly on the sources you upload:</p>
-                      <FeatureList items={["Lecture PDFs","Medical textbooks","Research papers & studies","Educational YouTube videos","Personal notes","Google Drive files","Audio recordings"]} />
-                    </>
-                  )}
-                </section>
-
-                <AdSlot label={isAr ? "إعلان — منتصف القراءة" : "Sponsored — mid article"} />
-
-                {/* Section 02 */}
-                <section id="what-is" className="scroll-mt-24">
-                  {isAr ? (
-                    <>
-                      <SectionTitle index="02" kicker="Definition" title="ما هو NotebookLM؟" />
-                      <figure className="rounded-2xl overflow-hidden mb-8 card-shadow">
-                        <img src={interfaceImg} alt="واجهة NotebookLM" loading="lazy" decoding="async" className="w-full h-auto" />
-                      </figure>
-                      <p>NotebookLM هو مساعد دراسة وبحث مدعوم بالذكاء الاصطناعي من Google. الفكرة بسيطة: ترفع مصادر دراستك، ثم يحلّلها الذكاء الاصطناعي ويساعدك على التعامل معها.</p>
-                      <p>وهذا هو الفرق الحقيقي: معظم الأدوات تعطيك إجابات عامة من الإنترنت، أما NotebookLM فيعتمد على ملفاتك أنت.</p>
-                      <TipBox title="مثال عملي" variant="tip">
-                        ارفع محاضرة Anatomy + فصل من كتاب Physiology + فيديو يوتيوب، ثم اطلب: "لخّص المحاضرة، أنشئ أسئلة MCQ، وقارن بين مرضين" — وستحصل على إجابات مبنية على مصادرك.
-                      </TipBox>
-                    </>
-                  ) : (
-                    <>
-                      <SectionTitle index="02" kicker="Definition" title="What is NotebookLM?" />
-                      <figure className="rounded-2xl overflow-hidden mb-8 card-shadow">
-                        <img src={interfaceImg} alt="NotebookLM interface" loading="lazy" decoding="async" className="w-full h-auto" />
-                      </figure>
-                      <p>NotebookLM is an AI-powered study and research assistant from Google. The idea is simple: upload your study sources, and the AI analyzes them and helps you work with them in powerful ways.</p>
-                      <p>That's the real difference: most AI tools give you generic answers from the internet — NotebookLM works exclusively with your files.</p>
-                      <TipBox title="Practical Example" variant="tip">
-                        Upload an Anatomy lecture + a Physiology textbook chapter + a YouTube video, then ask: "Summarize the lecture, generate MCQ questions, and compare two diseases" — you'll get answers built entirely from your sources.
-                      </TipBox>
-                    </>
-                  )}
-                </section>
-
-                {/* Section 03 */}
-                <section id="why-medical" className="scroll-mt-24">
-                  {isAr ? (
-                    <>
-                      <SectionTitle index="03" kicker="Why" title="لماذا هو مثالي لطلاب الطب؟" />
-                      <figure className="rounded-2xl overflow-hidden mb-8 card-shadow">
-                        <img src={studyImg} alt="طالبة طب" loading="lazy" decoding="async" className="w-full h-auto" />
-                      </figure>
-                      <p>دراسة الطب ليست مجرد حفظ معلومات. المشكلة الحقيقية دائمًا تكون في كثرة المصادر، تشعّب المواضيع، صعوبة التنظيم، وضغط الوقت قبل الامتحانات.</p>
-                      <FeatureList items={["كثرة المصادر","تشعّب المواضيع","صعوبة التنظيم","ضغط الوقت قبل الامتحانات"]} />
-                      <p>NotebookLM يحل هذه المشكلة بجمع كل شيء داخل مساحة واحدة ذكية.</p>
-                    </>
-                  ) : (
-                    <>
-                      <SectionTitle index="03" kicker="Why" title="Why it's ideal for medical students" />
-                      <figure className="rounded-2xl overflow-hidden mb-8 card-shadow">
-                        <img src={studyImg} alt="Medical student studying" loading="lazy" decoding="async" className="w-full h-auto" />
-                      </figure>
-                      <p>Medical school isn't just about memorizing facts. The real challenges are always:</p>
-                      <FeatureList items={["Too many sources","Interconnected, overlapping topics","Difficult to organize everything","Time pressure before exams"]} />
-                      <p>NotebookLM solves this by bringing everything into one intelligent space — so instead of wasting time between files, you focus on actual understanding and revision.</p>
-                    </>
-                  )}
-                </section>
-
-                <AdSlot label={isAr ? "إعلان داخلي" : "Sponsored"} />
-
-                {/* Section 04 */}
-                <section id="getting-started" className="scroll-mt-24">
-                  {isAr ? (
-                    <>
-                      <SectionTitle index="04" kicker="Setup" title="كيف تبدأ باستخدام NotebookLM؟" />
-                      <p>عند فتح NotebookLM لأول مرة، ستلاحظ أن الأداة تعتمد على نظام الدفاتر <strong>Notebooks</strong>. كل دفتر يمثّل مادة دراسية أو بلوكًا أو مشروع بحث.</p>
-                      <NumberedList items={["افتح NotebookLM من حسابك في Google","اضغط على زر Create New لإنشاء دفتر جديد","اختر اسمًا واضحًا للدفتر مثل: Anatomy أو Pharmacology","ابدأ برفع مصادرك الأولى — محاضرة واحدة تكفي للبداية"]} />
-                      <TipBox title="نصيحة احترافية" variant="hack">
-                        قسّم دفاترك حسب المواد الدراسية، لا حسب الأسابيع. هذا يجعل المراجعة قبل الامتحانات أسرع بكثير.
-                      </TipBox>
-                    </>
-                  ) : (
-                    <>
-                      <SectionTitle index="04" kicker="Setup" title="How to get started with NotebookLM" />
-                      <p>When you first open NotebookLM, you'll notice it's organized around <strong>Notebooks</strong>. Each notebook can represent a subject, a clinical block, or a research project.</p>
-                      <NumberedList items={["Open NotebookLM from your Google account","Click Create New to start a fresh notebook","Choose a clear name — like 'Anatomy' or 'Pharmacology'","Start uploading your first sources — even one lecture is enough"]} />
-                      <TipBox title="Pro Tip" variant="hack">
-                        Organize notebooks by subject, not by week. This makes pre-exam revision much faster since all sources for a topic are in one place.
-                      </TipBox>
-                    </>
-                  )}
-                </section>
-
-                {/* Section 05 */}
-                <section id="interface" className="scroll-mt-24">
-                  {isAr ? (
-                    <>
-                      <SectionTitle index="05" kicker="Interface" title="فهم واجهة NotebookLM" />
-                      <p>واجهة NotebookLM مقسمة إلى ثلاثة أقسام رئيسية:</p>
-                      <div className="grid md:grid-cols-3 gap-5 my-8">
-                        {[
-                          { n: "01", t: "Sources — المصادر", d: "ترفع هنا كل ملفاتك: PDF، كتب، روابط، فيديوهات يوتيوب، ملفات صوتية وملاحظات." },
-                          { n: "02", t: "Chat — المحادثة", d: "تتحدّث مع ملفاتك مباشرة وتطرح أي سؤال — كأن لديك Tutor قرأ كل المصادر مسبقًا." },
-                          { n: "03", t: "Studio — الأدوات", d: "تحوّل ملفاتك إلى بودكاست، Flashcards، اختبارات، Mind Maps وعروض تقديمية." },
-                        ].map((c) => (
-                          <div key={c.n} className="rounded-2xl bg-card border border-border/60 p-6 soft-shadow hover:card-shadow hover:-translate-y-0.5 transition-all">
-                            <span className="text-xs font-semibold tracking-[0.25em] text-[var(--gold-deep)]">{c.n}</span>
-                            <h3 className="mt-2 text-lg font-bold text-ink">{c.t}</h3>
-                            <p className="mt-2 text-sm text-foreground/70 leading-relaxed">{c.d}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <SectionTitle index="05" kicker="Interface" title="Understanding the NotebookLM interface" />
-                      <p>The interface is split into three main panels — understanding them makes everything click:</p>
-                      <div className="grid md:grid-cols-3 gap-5 my-8">
-                        {[
-                          { n: "01", t: "Sources", d: "Upload all your files here: PDFs, books, YouTube links, audio files, and personal notes." },
-                          { n: "02", t: "Chat", d: "Talk directly with your files and ask any question — like a tutor who's already read everything." },
-                          { n: "03", t: "Studio", d: "Transform your files into podcasts, Flashcards, quizzes, Mind Maps, and presentations." },
-                        ].map((c) => (
-                          <div key={c.n} className="rounded-2xl bg-card border border-border/60 p-6 soft-shadow hover:card-shadow hover:-translate-y-0.5 transition-all">
-                            <span className="text-xs font-semibold tracking-[0.25em] text-[var(--gold-deep)]">{c.n}</span>
-                            <h3 className="mt-2 text-lg font-bold text-ink">{c.t}</h3>
-                            <p className="mt-2 text-sm text-foreground/70 leading-relaxed">{c.d}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </section>
-
-                {/* Section 06 */}
-                <section id="upload" className="scroll-mt-24">
-                  {isAr ? (
-                    <>
-                      <SectionTitle index="06" kicker="Sources" title="رفع محاضرات وملفات الطب" />
-                      <p>تصبح الأداة قوية فعلًا عندما تضيف مصادر جيدة ومنظمة: محاضرات الجامعة، كتب طبية، Clinical Guidelines، أبحاث علمية، فيديوهات تعليمية، وملاحظاتك الشخصية.</p>
-                      <PullQuote>كلما كانت مصادرك أدق، كانت إجابات NotebookLM أعمق وأكثر موثوقية.</PullQuote>
-                    </>
-                  ) : (
-                    <>
-                      <SectionTitle index="06" kicker="Sources" title="Uploading medical lectures and files" />
-                      <p>The tool becomes genuinely powerful when you add quality, organized sources: university lectures, medical textbooks, Clinical Guidelines, research papers, educational videos, and your personal notes.</p>
-                      <PullQuote>The more precise your sources, the deeper and more reliable NotebookLM's answers become.</PullQuote>
-                    </>
-                  )}
-                </section>
-
-                <AdSlot label={isAr ? "إعلان قبل قسم المميزات" : "Sponsored"} />
-
-                {/* Section 07 */}
-                <section id="features" className="scroll-mt-24">
-                  {isAr ? (
-                    <>
-                      <SectionTitle index="07" kicker="Power Features" title="أهم المميزات لطالب الطب" />
-                      <div className="grid md:grid-cols-2 gap-6 my-8">
-                        <FeatureCard number="01" title="تلخيص المحاضرات الطويلة" image={summarizeImg} description="بدل قراءة 100 شريحة من جديد، يحوّل NotebookLM المحاضرة إلى نقاط مرتبة وملخص سريع." />
-                        <FeatureCard number="02" title="إنشاء Flashcards تلقائيًا" image={flashcardsImg} description="تحويل المعلومات إلى أسئلة وأجوبة سريعة لتطبيق Active Recall." />
-                        <FeatureCard number="03" title="إنشاء اختبارات MCQ" image={interfaceImg} description="أسئلة اختيار من متعدد تختبر فهمك الحقيقي بدلًا من القراءة السلبية." />
-                        <FeatureCard number="04" title="تحويل المحاضرات إلى Podcast" image={podcastImg} description="استمع لملخص صوتي احترافي أثناء المشي، الجيم، أو المواصلات." />
-                        <FeatureCard number="05" title="الخرائط الذهنية Mind Maps" image={mindmapImg} description="مفيدة جدًا لفهم Pathways و Disease Mechanisms و Differential Diagnosis." />
-                        <FeatureCard number="06" title="عروض تقديمية تلقائية" image={presentationImg} description="يولّد لك Slides جاهزة لـ Case Discussions أو presentations الجامعة." />
-                      </div>
-                      <TipBox title="Study Hack — قبل الامتحان بأسبوع" variant="hack">
-                        أنشئ دفترًا باسم "Final Revision"، ارفع فيه ملخصاتك وأهم المحاضرات، ثم اطلب: بودكاست شامل + 50 سؤال MCQ + Mind Map للمواضيع المترابطة.
-                      </TipBox>
-                    </>
-                  ) : (
-                    <>
-                      <SectionTitle index="07" kicker="Power Features" title="Key features for medical students" />
-                      <div className="grid md:grid-cols-2 gap-6 my-8">
-                        <FeatureCard number="01" title="Summarize long lectures" image={summarizeImg} description="Instead of re-reading 100 slides, NotebookLM converts lectures into organized bullet points and quick summaries." />
-                        <FeatureCard number="02" title="Auto-generate Flashcards" image={flashcardsImg} description="Converts information into quick Q&A pairs for Active Recall — great for Anatomy, Pharmacology, Microbiology, and Pathology." />
-                        <FeatureCard number="03" title="Create MCQ quizzes" image={interfaceImg} description="Multiple-choice questions, true/false, and short answers that test your actual understanding rather than passive reading." />
-                        <FeatureCard number="04" title="Lecture-to-Podcast conversion" image={podcastImg} description="Listen to a professional audio summary while walking, at the gym, or commuting — revision without a screen." />
-                        <FeatureCard number="05" title="Mind Maps" image={mindmapImg} description="Excellent for understanding Pathways, Disease Mechanisms, Differential Diagnosis, and Treatment Plans visually." />
-                        <FeatureCard number="06" title="Auto-generated presentations" image={presentationImg} description="Generates ready-made slides for case discussions or university presentations with professional structure." />
-                      </div>
-                      <TipBox title="Study Hack — one week before exams" variant="hack">
-                        Create a notebook called "Final Revision", upload your summaries and key lectures, then ask for: a comprehensive podcast + 50 MCQ questions + a Mind Map of connected topics. Complete revision plan in under 10 minutes.
-                      </TipBox>
-                    </>
-                  )}
-                </section>
-
-                <AdSlot label={isAr ? "إعلان قبل الخاتمة" : "Sponsored"} />
-
-                {/* Section 08 */}
-                <section id="different" className="scroll-mt-24">
-                  {isAr ? (
-                    <>
-                      <SectionTitle index="08" kicker="The Difference" title="ما الذي يميّز NotebookLM؟" />
-                      <p>الفرق الحقيقي أن NotebookLM يعتمد على ملفاتك أنت، وهذا مهم جدًا في الطب لأن:</p>
-                      <FeatureList items={["الدقة ضرورية في المعلومات الطبية","المعلومات الطبية تحتاج مصادر موثوقة","الفهم العميق أهم من الإجابة السريعة"]} />
-                    </>
-                  ) : (
-                    <>
-                      <SectionTitle index="08" kicker="The Difference" title="What sets NotebookLM apart?" />
-                      <p>The real difference is that NotebookLM relies on your files, not the internet. This matters critically in medicine because:</p>
-                      <FeatureList items={["Accuracy is non-negotiable in medical information","Medical knowledge requires trusted, verified sources","Deep understanding matters more than fast answers"]} />
-                    </>
-                  )}
-                </section>
-
-                {/* Section 09 */}
-                <section id="conclusion" className="scroll-mt-24">
-                  {isAr ? (
-                    <>
-                      <SectionTitle index="09" kicker="Wrap Up" title="الخلاصة" />
-                      <p>NotebookLM ليس مجرد أداة AI عادية. بالنسبة لطلاب الطب، يمكن أن يتحوّل إلى نظام مذاكرة متكامل يساعدك على فهم المعلومات، تنظيم الملفات، تسريع المراجعة، تقليل التشتت، وتحويل الدراسة إلى تجربة أكثر ذكاءً وراحة.</p>
-                      <TipBox title="ابدأ بخطوات بسيطة" variant="tip">
-                        أنشئ Notebook جديد ← ارفع محاضرة واحدة ← جرّب المحادثة ← أنشئ Flashcards ← جرّب Quiz ← استكشف الأدوات تدريجيًا.
-                      </TipBox>
-                    </>
-                  ) : (
-                    <>
-                      <SectionTitle index="09" kicker="Wrap Up" title="Conclusion" />
-                      <p>NotebookLM isn't just another AI tool. For medical students, it can become a complete study system — helping you understand content, organize files, accelerate revision, reduce distraction, and make studying smarter and calmer.</p>
-                      <TipBox title="Start with simple steps" variant="tip">
-                        Create a Notebook → Upload one lecture → Try the chat → Generate Flashcards → Try a Quiz → Explore Studio tools gradually. Within a few days you'll notice a real difference in how you study.
-                      </TipBox>
-                    </>
-                  )}
-                  <div className="mt-10 flex justify-center">
-                    <ECGLine className="w-40 h-8 text-[var(--gold)] opacity-70" />
-                  </div>
-                </section>
-
-                {/* Mobile share */}
-                <div className="mt-12 lg:hidden">
-                  <ShareButtons title={ARTICLE_TITLE} />
-                </div>
-
-                <AuthorCard />
-              </div>
-            </div>
-          </div>
-        </article>
 
         {/* ── Related articles ── */}
         <RelatedArticles />

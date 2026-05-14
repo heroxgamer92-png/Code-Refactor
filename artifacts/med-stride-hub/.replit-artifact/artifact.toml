@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "zIAd's MED"
+version = "1.0.0"
+id = "artifacts/med-stride-hub"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22915
+
+[services.development]
+run = "pnpm --filter @workspace/med-stride-hub run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/med-stride-hub", "run", "build" ]
+publicDir = "artifacts/med-stride-hub/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22915"
+BASE_PATH = "/"

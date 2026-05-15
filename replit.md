@@ -1,45 +1,84 @@
-# [Project name]
+# zIAd's MED — AI-Powered Medical SaaS Platform
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A complete AI-powered medical learning platform for medical students. Built as a full-stack SaaS with authentication, AI study tools, flashcards, forum, and gamification.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000 / 8080 in prod)
+- `pnpm --filter @workspace/med-stride-hub run dev` — run the frontend (Vite)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
+- Frontend: React 19 + Vite + Wouter + Tailwind v4
+- API: Express 5 + Drizzle ORM + PostgreSQL
+- Auth: bcryptjs + JSON Web Tokens (30-day expiry, localStorage: `zm_auth_token`)
+- AI: OpenAI via Replit AI integration (`AI_INTEGRATIONS_OPENAI_BASE_URL` / `AI_INTEGRATIONS_OPENAI_API_KEY`)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/api-server/src/routes/` — all API routes
+  - `auth.ts` — register, login, logout, me
+  - `ai.ts` — AI chat (SSE streaming), question/flashcard generation
+  - `flashcards.ts` — flashcard decks + cards CRUD + spaced repetition
+  - `forum.ts` — posts, replies, upvotes
+  - `user.ts` — dashboard stats, profile, study sessions, admin users
+  - `admin.ts` — hidden admin panel routes (analytics, contacts)
+- `artifacts/api-server/src/middlewares/auth.ts` — JWT middleware, owner detection
+- `artifacts/med-stride-hub/src/lib/auth/AuthContext.tsx` — auth state (login/register/logout)
+- `artifacts/med-stride-hub/src/pages/` — all frontend pages
+- `artifacts/med-stride-hub/src/components/` — shared UI components
 
-## Architecture decisions
+## Authentication
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- JWT stored in `localStorage` as `zm_auth_token`
+- Secret: `JWT_SECRET` env var (fallback: `zm_jwt_2026_medical_secret_key`)
+- Owner email: `heroxgamer92@gmail.com` → role `'owner'`
+- Welcome popup: new users → Arabic message; owner login → special Arabic owner message
+- Protected routes use `ProtectedRoute` component which redirects to `/login`
 
-## Product
+## Platform Features
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Auth System** — Sign up, login, JWT sessions, welcome popups (Arabic)
+- **Student Dashboard** — XP, levels, streaks, stats, quick access
+- **AI Study Assistant** — Streaming chat with gpt-5-mini, 5 study modes
+- **AI Tools** — Generate MCQs, True/False, flashcards, clinical cases, essays, summaries
+- **Flashcards** — Create decks, spaced repetition review (Hard/Good/Easy)
+- **Focus Mode** — Pomodoro timer (25/5/15 min) with fullscreen zen mode
+- **Community Forum** — Posts, replies, upvotes, tag filtering
+- **Gamification** — XP (register, review, chat, post), levels, daily streaks, badges
+- **Admin Dashboard** — `/zm-admin` (password: `zm_admin_2026`), owner-only user management
+- **Bilingual** — English + Arabic (RTL), language persistence
 
-## User preferences
+## Database Tables
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+`users`, `flashcard_decks`, `flashcards`, `forum_posts`, `forum_replies`,
+`study_sessions`, `user_achievements`, `saved_quizzes`, `analytics_events`, `admin_sessions`
+
+## Architecture Decisions
+
+- Stateless JWT (no server-side session table) — logout via localStorage.removeItem
+- SSE (Server-Sent Events) for AI streaming — no WebSocket complexity needed
+- Spaced repetition based on SM-2 algorithm (ease_factor, interval_days)
+- Owner detection is email-based at auth time, baked into JWT role claim
+- esbuild for production bundle (no tsc emit), tsc only for type-checking
+
+## User Preferences
+
+- Owner email: `heroxgamer92@gmail.com`
+- Admin dashboard password: `zm_admin_2026` (set via `ADMIN_PASSWORD` env)
+- Contact emails go to: `heroxgamer92@gmail.com` (needs `GMAIL_APP_PASSWORD` env)
+- AI model: `gpt-5-mini` for cost efficiency
+- Theme: white/cream background + elegant soft gold accents
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Use `bcryptjs` (not `bcrypt`) — avoids native build script issues in Replit
+- AI streaming uses SSE via `fetch` + `ReadableStream` on the frontend (not EventSource — doesn't support POST)
+- Forum page is public (readable without auth); creating posts requires auth
+- Admin user management at `GET /api/admin/users` requires owner JWT (not admin session token)
+- Run `pnpm --filter @workspace/db run push` after adding new columns to Drizzle schema

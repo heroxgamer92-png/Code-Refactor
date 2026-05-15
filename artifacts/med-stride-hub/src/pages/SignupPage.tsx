@@ -1,0 +1,126 @@
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { HeartIcon, ECGLine } from "@/components/MedicalDecor";
+import { GoldBackdrop } from "@/components/GoldBackdrop";
+
+export function SignupPage() {
+  const { register, user } = useAuth();
+  const [, navigate] = useLocation();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => { if (user) navigate("/dashboard"); }, [user, navigate]);
+
+  const errorMap: Record<string, string> = {
+    email_taken: "An account with this email already exists.",
+    name_invalid: "Name must be 2–80 characters.",
+    email_invalid: "Please enter a valid email.",
+    password_invalid: "Password must be at least 6 characters.",
+    server_error: "Something went wrong. Please try again.",
+  };
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (password !== confirm) { setError("Passwords do not match."); return; }
+    if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
+    setLoading(true);
+    try {
+      const { user: u } = await register(name.trim(), email.trim(), password);
+      const welcome = { show: true, isNew: true, isOwner: u.role === "owner", userName: u.name };
+      sessionStorage.setItem("zm_welcome", JSON.stringify(welcome));
+      navigate("/dashboard");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "server_error";
+      setError(errorMap[msg] ?? "Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <GoldBackdrop />
+      <div className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-sm">
+          {/* Logo */}
+          <Link href="/" className="flex items-center justify-center gap-2.5 mb-8">
+            <span className="w-11 h-11 rounded-2xl flex items-center justify-center text-white" style={{ background: "var(--gradient-gold)" }}>
+              <HeartIcon className="w-5 h-5" />
+            </span>
+            <div>
+              <div className="font-bold text-ink text-xl">zIAd&apos;s <span className="gold-text font-display italic">MED</span></div>
+              <div className="text-[0.58rem] tracking-[0.25em] text-muted-foreground uppercase">Premium Medical Learning</div>
+            </div>
+          </Link>
+
+          <div className="rounded-3xl border border-border/60 bg-card shadow-xl p-8">
+            <h1 className="text-2xl font-bold text-ink mb-1">Join the platform</h1>
+            <p className="text-sm text-muted-foreground mb-7">Create your free account and start learning smarter</p>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground/80 mb-1.5">Full Name</label>
+                <input
+                  type="text" value={name} onChange={(e) => setName(e.target.value)}
+                  required autoFocus placeholder="Dr. Your Name"
+                  className="w-full h-11 rounded-xl border border-border/70 bg-background px-4 text-sm focus:outline-none focus:border-[var(--gold-soft)] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground/80 mb-1.5">Email address</label>
+                <input
+                  type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                  required autoComplete="email" placeholder="your@email.com"
+                  className="w-full h-11 rounded-xl border border-border/70 bg-background px-4 text-sm focus:outline-none focus:border-[var(--gold-soft)] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground/80 mb-1.5">Password</label>
+                <input
+                  type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+                  required autoComplete="new-password" placeholder="Min. 6 characters"
+                  className="w-full h-11 rounded-xl border border-border/70 bg-background px-4 text-sm focus:outline-none focus:border-[var(--gold-soft)] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground/80 mb-1.5">Confirm Password</label>
+                <input
+                  type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)}
+                  required autoComplete="new-password" placeholder="Repeat password"
+                  className="w-full h-11 rounded-xl border border-border/70 bg-background px-4 text-sm focus:outline-none focus:border-[var(--gold-soft)] transition-colors"
+                />
+              </div>
+
+              {error && (
+                <div className="rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-600 dark:text-red-400">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit" disabled={loading}
+                className="w-full h-11 rounded-xl text-white font-semibold disabled:opacity-60 transition-all hover:scale-[1.01] active:scale-95"
+                style={{ background: "var(--gradient-gold)" }}
+              >
+                {loading ? "Creating account…" : "Create free account →"}
+              </button>
+            </form>
+
+            <ECGLine className="w-full h-5 text-[var(--gold)] opacity-30 my-6" />
+
+            <p className="text-center text-sm text-muted-foreground">
+              Already have an account?{" "}
+              <Link href="/login" className="text-[var(--gold-deep)] font-medium hover:underline">Sign in</Link>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

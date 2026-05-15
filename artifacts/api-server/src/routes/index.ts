@@ -3,10 +3,20 @@ import healthRouter from "./health";
 import contactRouter from "./contact";
 import analyticsRouter from "./analytics";
 import adminRouter from "./admin";
+import authRouter from "./auth";
+import aiRouter from "./ai";
+import flashcardsRouter from "./flashcards";
+import forumRouter from "./forum";
+import userRouter from "./user";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(authRouter);
+router.use(aiRouter);
+router.use(flashcardsRouter);
+router.use(forumRouter);
+router.use(userRouter);
 router.use(contactRouter);
 router.use(analyticsRouter);
 router.use(adminRouter);

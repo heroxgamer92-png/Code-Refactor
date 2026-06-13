@@ -4,23 +4,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { UserMenu } from "./UserMenu";
 import { useAuth } from "@/lib/auth/AuthContext";
-
-const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Tools", href: "/#tools" },
-  { label: "Premium", href: "/premium" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
-
-const PLATFORM_LINKS = [
-  { label: "Dashboard", href: "/dashboard" },
-  { label: "AI Flow", href: "/study-flow" },
-  { label: "Planner", href: "/study-planner" },
-  { label: "Twin", href: "/study-twin" },
-  { label: "Panic", href: "/exam-panic" },
-  { label: "Forum", href: "/forum" },
-];
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 export function EasyALogoMark({ size = 36 }: { size?: number }) {
   return (
@@ -46,9 +30,40 @@ function EasyALogo({ className = "" }: { className?: string }) {
 
 export function SiteHeader() {
   const { user, loading } = useAuth();
+  const { t } = useI18n();
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const NAV_LINKS = [
+    { label: t.header.home, href: "/" },
+    { label: t.header.tools, href: "/#tools" },
+    { label: t.header.premium, href: "/premium" },
+    { label: t.header.about, href: "/about" },
+    { label: t.header.contact, href: "/contact" },
+  ];
+
+  const PLATFORM_LINKS = [
+    { label: t.header.short.dashboard, href: "/dashboard" },
+    { label: t.header.short.aiFlow, href: "/study-flow" },
+    { label: t.header.short.planner, href: "/study-planner" },
+    { label: t.header.short.twin, href: "/study-twin" },
+    { label: t.header.short.panic, href: "/exam-panic" },
+    { label: t.header.short.forum, href: "/forum" },
+  ];
+
+  const DRAWER_LINKS = [
+    { label: t.header.menu.dashboard, href: "/dashboard" },
+    { label: t.header.menu.studyFlow, href: "/study-flow" },
+    { label: t.header.menu.planner, href: "/study-planner" },
+    { label: t.header.menu.twin, href: "/study-twin" },
+    { label: t.header.menu.panic, href: "/exam-panic" },
+    { label: t.header.menu.flashcards, href: "/flashcards" },
+    { label: t.header.menu.aiAssistant, href: "/ai-assistant" },
+    { label: t.header.menu.focus, href: "/focus" },
+    { label: t.header.menu.forum, href: "/forum" },
+    { label: t.header.menu.profile, href: "/profile" },
+  ];
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 12);
@@ -88,7 +103,7 @@ export function SiteHeader() {
             <EasyALogoMark size={34} />
             <div className="hidden sm:flex flex-col leading-none">
               <EasyALogo className="text-base text-ink" />
-              <span className="text-[0.5rem] tracking-[0.22em] text-muted-foreground uppercase mt-0.5">AI Study Platform</span>
+              <span className="text-[0.5rem] tracking-[0.22em] text-muted-foreground uppercase mt-0.5">{t.header.tagline}</span>
             </div>
           </Link>
 
@@ -137,12 +152,12 @@ export function SiteHeader() {
               ) : (
                 <div className="hidden sm:flex items-center gap-1.5">
                   <Link href="/login" className="px-3 py-1.5 rounded-lg text-xs font-medium text-foreground/80 hover:text-foreground hover:bg-accent transition-colors whitespace-nowrap">
-                    Sign in
+                    {t.header.signIn}
                   </Link>
                   <Link href="/signup"
                     className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white transition-all hover:scale-[1.03] whitespace-nowrap"
                     style={{ background: "var(--gradient-gold)" }}>
-                    Get started free
+                    {t.header.getStarted}
                   </Link>
                 </div>
               )
@@ -192,19 +207,8 @@ export function SiteHeader() {
             {user && (
               <>
                 <div className="h-px bg-border/50 mx-2 my-1" />
-                <p className="text-[0.65rem] text-muted-foreground uppercase tracking-widest px-4 py-1">My Tools</p>
-                {[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "AI Study Flow", href: "/study-flow" },
-                  { label: "Smart Planner", href: "/study-planner" },
-                  { label: "Study Twin", href: "/study-twin" },
-                  { label: "Exam Panic Mode", href: "/exam-panic" },
-                  { label: "Flashcards", href: "/flashcards" },
-                  { label: "AI Assistant", href: "/ai-assistant" },
-                  { label: "Focus Mode", href: "/focus" },
-                  { label: "Community Forum", href: "/forum" },
-                  { label: "My Profile", href: "/profile" },
-                ].map((l) => (
+                <p className="text-[0.65rem] text-muted-foreground uppercase tracking-widest px-4 py-1">{t.header.myTools}</p>
+                {DRAWER_LINKS.map((l) => (
                   <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)}
                     className={`flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${location.startsWith(l.href) ? "bg-accent text-foreground" : "text-foreground/75 hover:bg-accent/60"}`}>
                     {l.label}
@@ -219,11 +223,11 @@ export function SiteHeader() {
                 <div className="flex gap-2 px-2 pt-1 pb-2">
                   <Link href="/login" onClick={() => setMobileOpen(false)}
                     className="flex-1 py-2.5 rounded-xl border border-border/60 text-sm font-medium text-center text-foreground hover:bg-accent transition-colors">
-                    Sign in
+                    {t.header.signIn}
                   </Link>
                   <Link href="/signup" onClick={() => setMobileOpen(false)}
                     className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white text-center" style={{ background: "var(--gradient-gold)" }}>
-                    Get started free
+                    {t.header.getStarted}
                   </Link>
                 </div>
               </>

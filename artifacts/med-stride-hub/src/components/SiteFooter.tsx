@@ -1,6 +1,8 @@
 import { Link } from "wouter";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 export function SiteFooter() {
+  const { t } = useI18n();
   const year = new Date().getFullYear();
   return (
     <footer className="text-white/85" style={{ background: "oklch(0.16 0.012 250)" }}>
@@ -18,43 +20,43 @@ export function SiteFooter() {
                   </span>
                 </span>
                 <span className="text-[0.6rem] tracking-[0.25em] text-white/50 uppercase mt-0.5">
-                  AI Study Platform
+                  {t.header.tagline}
                 </span>
               </div>
             </div>
             <p className="mt-5 text-sm text-white/60 leading-relaxed max-w-md">
-              An AI-powered academic platform helping Medical and Engineering students study smarter, stay organized, and achieve the grades they deserve.
+              {t.foot.blurb}
             </p>
           </div>
 
           <div>
-            <h4 className="text-xs uppercase tracking-[0.2em] text-white/50 mb-4">Platform</h4>
+            <h4 className="text-xs uppercase tracking-[0.2em] text-white/50 mb-4">{t.foot.platform}</h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link href="/" className="hover:text-[var(--gold)] transition-colors">Home</Link></li>
-              <li><Link href="/premium" className="hover:text-[var(--gold)] transition-colors">Premium</Link></li>
-              <li><Link href="/about" className="hover:text-[var(--gold)] transition-colors">About</Link></li>
-              <li><Link href="/contact" className="hover:text-[var(--gold)] transition-colors">Contact</Link></li>
-              <li><Link href="/privacy" className="hover:text-[var(--gold)] transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="hover:text-[var(--gold)] transition-colors">Terms of Service</Link></li>
+              <li><Link href="/" className="hover:text-[var(--gold)] transition-colors">{t.foot.home}</Link></li>
+              <li><Link href="/premium" className="hover:text-[var(--gold)] transition-colors">{t.foot.premium}</Link></li>
+              <li><Link href="/about" className="hover:text-[var(--gold)] transition-colors">{t.foot.about}</Link></li>
+              <li><Link href="/contact" className="hover:text-[var(--gold)] transition-colors">{t.foot.contact}</Link></li>
+              <li><Link href="/privacy" className="hover:text-[var(--gold)] transition-colors">{t.foot.privacy}</Link></li>
+              <li><Link href="/terms" className="hover:text-[var(--gold)] transition-colors">{t.foot.terms}</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs uppercase tracking-[0.2em] text-white/50 mb-4">Tools</h4>
+            <h4 className="text-xs uppercase tracking-[0.2em] text-white/50 mb-4">{t.foot.tools}</h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link href="/study-flow" className="hover:text-[var(--gold)] transition-colors">AI Study Flow</Link></li>
-              <li><Link href="/study-planner" className="hover:text-[var(--gold)] transition-colors">Smart Planner</Link></li>
-              <li><Link href="/study-twin" className="hover:text-[var(--gold)] transition-colors">Study Twin</Link></li>
-              <li><Link href="/exam-panic" className="hover:text-[var(--gold)] transition-colors">Exam Panic Mode</Link></li>
-              <li><Link href="/flashcards" className="hover:text-[var(--gold)] transition-colors">Flashcards</Link></li>
-              <li><Link href="/forum" className="hover:text-[var(--gold)] transition-colors">Community Forum</Link></li>
+              <li><Link href="/study-flow" className="hover:text-[var(--gold)] transition-colors">{t.foot.studyFlow}</Link></li>
+              <li><Link href="/study-planner" className="hover:text-[var(--gold)] transition-colors">{t.foot.planner}</Link></li>
+              <li><Link href="/study-twin" className="hover:text-[var(--gold)] transition-colors">{t.foot.twin}</Link></li>
+              <li><Link href="/exam-panic" className="hover:text-[var(--gold)] transition-colors">{t.foot.panic}</Link></li>
+              <li><Link href="/flashcards" className="hover:text-[var(--gold)] transition-colors">{t.foot.flashcards}</Link></li>
+              <li><Link href="/forum" className="hover:text-[var(--gold)] transition-colors">{t.foot.forum}</Link></li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-white/50">
-          <p>© {year} Easy A⁺. All rights reserved.</p>
-          <p>Built for Medical &amp; Engineering students worldwide.</p>
+          <p>© {year} Easy A⁺. {t.foot.rights}</p>
+          <p>{t.foot.builtFor}</p>
         </div>
       </div>
     </footer>

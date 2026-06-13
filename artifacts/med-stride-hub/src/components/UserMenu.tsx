@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import {
   StudyFlowIcon, PlannerIcon, StudyTwinIcon, ExamPanicIcon,
   FlashcardIcon, ForumIcon, DashboardIcon, ProfileIcon, CrownIcon,
@@ -23,24 +24,23 @@ function Avatar({ src, initials, size = 7 }: { src?: string; initials: string; s
   );
 }
 
-type MenuIconProps = { icon: React.ReactNode; label: string; path: string };
-
-const menuItems: Array<{ icon: React.ReactNode; label: string; path: string }> = [
-  { icon: <DashboardIcon className="w-4 h-4" />, label: "Dashboard", path: "/dashboard" },
-  { icon: <StudyFlowIcon className="w-4 h-4" />, label: "AI Study Flow", path: "/study-flow" },
-  { icon: <PlannerIcon className="w-4 h-4" />, label: "Smart Planner", path: "/study-planner" },
-  { icon: <StudyTwinIcon className="w-4 h-4" />, label: "Study Twin", path: "/study-twin" },
-  { icon: <ExamPanicIcon className="w-4 h-4" />, label: "Exam Panic Mode", path: "/exam-panic" },
-  { icon: <FlashcardIcon className="w-4 h-4" />, label: "Flashcards", path: "/flashcards" },
-  { icon: <ForumIcon className="w-4 h-4" />, label: "Community", path: "/forum" },
-  { icon: <ProfileIcon className="w-4 h-4" />, label: "My Profile", path: "/profile" },
-];
-
 export function UserMenu() {
   const { user, logout, isOwner } = useAuth();
+  const { t } = useI18n();
   const [, navigate] = useLocation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  const menuItems: Array<{ icon: React.ReactNode; label: string; path: string }> = [
+    { icon: <DashboardIcon className="w-4 h-4" />, label: t.userMenu.menuDashboard, path: "/dashboard" },
+    { icon: <StudyFlowIcon className="w-4 h-4" />, label: t.userMenu.menuStudyFlow, path: "/study-flow" },
+    { icon: <PlannerIcon className="w-4 h-4" />, label: t.userMenu.menuPlanner, path: "/study-planner" },
+    { icon: <StudyTwinIcon className="w-4 h-4" />, label: t.userMenu.menuTwin, path: "/study-twin" },
+    { icon: <ExamPanicIcon className="w-4 h-4" />, label: t.userMenu.menuPanic, path: "/exam-panic" },
+    { icon: <FlashcardIcon className="w-4 h-4" />, label: t.userMenu.menuFlashcards, path: "/flashcards" },
+    { icon: <ForumIcon className="w-4 h-4" />, label: t.userMenu.menuCommunity, path: "/forum" },
+    { icon: <ProfileIcon className="w-4 h-4" />, label: t.userMenu.menuProfile, path: "/profile" },
+  ];
 
   useEffect(() => {
     if (!open) return;
@@ -62,13 +62,13 @@ export function UserMenu() {
       <button
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-2 rounded-full border border-border/70 hover:border-[var(--gold-soft)] transition-colors p-1 pe-2.5"
-        aria-label="User menu"
+        aria-label={t.userMenu.ariaUserMenu}
         aria-expanded={open}
       >
         <Avatar src={user.avatar_url} initials={initials} size={7} />
         <div className="hidden md:flex flex-col leading-none text-start">
           <span className="text-[0.72rem] font-semibold text-ink truncate max-w-[80px]">{user.name.split(" ")[0]}</span>
-          <span className="text-[0.6rem] text-muted-foreground">Lv.{user.level}</span>
+          <span className="text-[0.6rem] text-muted-foreground">{t.userMenu.levelShort(user.level)}</span>
         </div>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3 h-3 text-muted-foreground hidden md:block">
           <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -86,22 +86,22 @@ export function UserMenu() {
                 <p className="text-[0.67rem] text-muted-foreground truncate">{user.email}</p>
                 {isOwner && (
                   <span className="inline-flex items-center gap-1 mt-0.5 text-[0.58rem] uppercase tracking-wide text-white px-1.5 py-px rounded-full" style={{ background: "var(--gradient-gold)" }}>
-                    <CrownIcon className="w-2.5 h-2.5" /> Owner
+                    <CrownIcon className="w-2.5 h-2.5" /> {t.userMenu.owner}
                   </span>
                 )}
               </div>
             </div>
             <div className="mt-3">
               <div className="flex justify-between text-[0.6rem] text-muted-foreground mb-1">
-                <span>Level {user.level}</span>
-                <span>{xpProgress}/100 XP</span>
+                <span>{t.userMenu.level(user.level)}</span>
+                <span>{t.userMenu.xpProgress(xpProgress)}</span>
               </div>
               <div className="h-1.5 rounded-full bg-border/60 overflow-hidden">
                 <div className="h-full rounded-full transition-all duration-700" style={{ width: `${xpProgress}%`, background: "var(--gradient-gold)" }} />
               </div>
             </div>
             {user.streak > 0 && (
-              <p className="text-[0.62rem] text-orange-500 font-medium mt-1.5">🔥 {user.streak}-day streak</p>
+              <p className="text-[0.62rem] text-orange-500 font-medium mt-1.5">{t.userMenu.streak(user.streak)}</p>
             )}
           </div>
 
@@ -122,7 +122,7 @@ export function UserMenu() {
                 <button type="button" onClick={() => goTo("/zm-admin")}
                   className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[var(--gold-deep)] hover:bg-accent/80 transition-colors text-start">
                   <CrownIcon className="w-4 h-4 flex-shrink-0" />
-                  Admin Dashboard
+                  {t.userMenu.adminDashboard}
                 </button>
               </>
             )}
@@ -135,7 +135,7 @@ export function UserMenu() {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-4 h-4">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              Sign out
+              {t.userMenu.signOut}
             </button>
           </div>
         </div>

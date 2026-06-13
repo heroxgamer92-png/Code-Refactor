@@ -12,6 +12,8 @@ export interface User {
   avatar_url?: string;
   created_at?: string;
   last_login?: string;
+  premium_plan?: string | null;
+  premium_expires_at?: string | null;
 }
 
 interface AuthState {

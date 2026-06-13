@@ -4,15 +4,17 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { getToken } from "@/lib/auth/AuthContext";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { ECGLine } from "@/components/MedicalDecor";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 type Mode = "work" | "break" | "longBreak";
 const DURATIONS: Record<Mode, number> = { work: 25 * 60, break: 5 * 60, longBreak: 15 * 60 };
-const MODE_LABELS: Record<Mode, string> = { work: "Focus", break: "Short Break", longBreak: "Long Break" };
 const MODE_COLORS: Record<Mode, string> = { work: "var(--gradient-gold)", break: "linear-gradient(135deg,#10b981,#065f46)", longBreak: "linear-gradient(135deg,#3b82f6,#1d4ed8)" };
 
 function pad(n: number) { return String(n).padStart(2, "0"); }
 
 export function FocusModePage() {
+  const { t } = useI18n();
+  const modeLabel = (m: Mode) => t.focus.modes[m];
   const [mode, setMode] = useState<Mode>("work");
   const [timeLeft, setTimeLeft] = useState(DURATIONS.work);
   const [running, setRunning] = useState(false);
@@ -86,13 +88,13 @@ export function FocusModePage() {
   if (fullscreen) {
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background">
-        <button onClick={() => setFullscreen(false)} className="absolute top-5 right-5 text-muted-foreground hover:text-foreground transition-colors">
+        <button onClick={() => setFullscreen(false)} className="absolute top-5 end-5 text-muted-foreground hover:text-foreground transition-colors">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-5">
             <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3m10 0v-3a2 2 0 0 1 2-2h3" strokeLinecap="round" />
           </svg>
         </button>
 
-        <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground mb-8">{MODE_LABELS[mode]}</p>
+        <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground mb-8">{modeLabel(mode)}</p>
 
         {/* Timer circle */}
         <div className="relative w-56 h-56">
@@ -106,7 +108,7 @@ export function FocusModePage() {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-5xl font-bold text-ink font-display">{minutes}:{seconds}</span>
-            <span className="text-xs text-muted-foreground mt-1">{currentTask || MODE_LABELS[mode]}</span>
+            <span className="text-xs text-muted-foreground mt-1">{currentTask || modeLabel(mode)}</span>
           </div>
         </div>
 
@@ -125,7 +127,7 @@ export function FocusModePage() {
             ✕
           </button>
         </div>
-        {session > 0 && <p className="text-sm text-muted-foreground mt-8">🍅 {completedSessions} sessions · ⏱ {totalMinutes} min studied</p>}
+        {session > 0 && <p className="text-sm text-muted-foreground mt-8">{t.focus.sessionStats(completedSessions, totalMinutes)}</p>}
       </div>
     );
   }
@@ -137,8 +139,8 @@ export function FocusModePage() {
 
       <main className="max-w-2xl mx-auto px-5 py-12">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-ink mb-2">Focus Mode</h1>
-          <p className="text-muted-foreground">Pomodoro study timer — 25 min focus, 5 min break</p>
+          <h1 className="text-3xl font-bold text-ink mb-2">{t.focus.title}</h1>
+          <p className="text-muted-foreground">{t.focus.subtitle}</p>
           <ECGLine className="w-32 h-5 text-[var(--gold)] opacity-60 mx-auto mt-4" />
         </div>
 
@@ -148,7 +150,7 @@ export function FocusModePage() {
             <button key={m} onClick={() => switchMode(m)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${mode === m ? "text-white" : "border border-border/60 text-muted-foreground hover:text-foreground"}`}
               style={mode === m ? { background: MODE_COLORS[m] } : undefined}>
-              {MODE_LABELS[m]}
+              {modeLabel(m)}
             </button>
           ))}
         </div>
@@ -165,7 +167,7 @@ export function FocusModePage() {
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-6xl font-bold text-ink tracking-tight">{minutes}:{seconds}</span>
-              <span className="text-sm text-muted-foreground mt-1">{MODE_LABELS[mode]}</span>
+              <span className="text-sm text-muted-foreground mt-1">{modeLabel(mode)}</span>
             </div>
           </div>
         </div>
@@ -173,7 +175,7 @@ export function FocusModePage() {
         {/* Task input */}
         <div className="mb-6">
           <input value={taskInput} onChange={(e) => setTaskInput(e.target.value)}
-            placeholder="What are you focusing on? (optional)"
+            placeholder={t.focus.taskPlaceholder}
             className="w-full h-11 rounded-xl border border-border/70 bg-card px-4 text-sm focus:outline-none focus:border-[var(--gold-soft)] text-center transition-colors"
           />
         </div>
@@ -200,9 +202,9 @@ export function FocusModePage() {
         {/* Session stats */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: "Completed", value: completedSessions, icon: "🍅" },
-            { label: "Minutes", value: totalMinutes, icon: "⏱" },
-            { label: "XP Earned", value: Math.min(totalMinutes, 100), icon: "⭐" },
+            { label: t.focus.statCompleted, value: completedSessions, icon: "🍅" },
+            { label: t.focus.statMinutes, value: totalMinutes, icon: "⏱" },
+            { label: t.focus.statXp, value: Math.min(totalMinutes, 100), icon: "⭐" },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl border border-border/60 bg-card p-4 text-center">
               <div className="text-xl mb-1">{s.icon}</div>
@@ -214,12 +216,12 @@ export function FocusModePage() {
 
         {/* Tips */}
         <div className="mt-10 rounded-2xl border border-[var(--gold-soft)]/40 bg-[var(--beige)]/50 p-5">
-          <p className="font-medium text-ink text-sm mb-2">🧠 Pomodoro Technique</p>
+          <p className="font-medium text-ink text-sm mb-2">{t.focus.tipsTitle}</p>
           <ul className="text-xs text-muted-foreground space-y-1">
-            <li>• Work for 25 minutes with full focus</li>
-            <li>• Take a 5-minute break after each session</li>
-            <li>• Every 4 sessions, take a 15-minute long break</li>
-            <li>• Use the task field to stay intentional</li>
+            <li>• {t.focus.tip1}</li>
+            <li>• {t.focus.tip2}</li>
+            <li>• {t.focus.tip3}</li>
+            <li>• {t.focus.tip4}</li>
           </ul>
         </div>
       </main>

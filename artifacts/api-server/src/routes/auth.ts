@@ -34,6 +34,23 @@ async function updateStreak(userId: number, log: { warn: (obj: Record<string, un
   }
 }
 
+/** Ensure the platform owner always has the owner role + lifetime premium. */
+async function ensureOwnerPrivileges(userId: number, email: string): Promise<void> {
+  if (email !== OWNER_EMAIL) return;
+  try {
+    await pool.query(
+      `UPDATE users
+         SET role = 'owner',
+             premium_plan = 'lifetime',
+             premium_expires_at = NULL
+       WHERE id = $1`,
+      [userId],
+    );
+  } catch {
+    // Non-fatal: owner privileges are also derived from email at token time.
+  }
+}
+
 function buildToken(row: Record<string, unknown>): string {
   const payload: AuthPayload = {
     userId: Number(row.id),
@@ -64,11 +81,13 @@ router.post("/auth/register", async (req, res) => {
     const hash = await bcrypt.hash(String(password), SALT);
     const role = cleanEmail === OWNER_EMAIL ? "owner" : "user";
 
+    const premiumPlan = cleanEmail === OWNER_EMAIL ? "lifetime" : null;
+
     const { rows } = await pool.query(
-      `INSERT INTO users (name, email, password_hash, role, last_login)
-       VALUES ($1, $2, $3, $4, NOW())
-       RETURNING id, name, email, role, xp, level, streak`,
-      [cleanName, cleanEmail, hash, role],
+      `INSERT INTO users (name, email, password_hash, role, premium_plan, last_login)
+       VALUES ($1, $2, $3, $4, $5, NOW())
+       RETURNING id, name, email, role, xp, level, streak, premium_plan, premium_expires_at`,
+      [cleanName, cleanEmail, hash, role, premiumPlan],
     );
     const user = rows[0] as Record<string, unknown>;
     const token = buildToken(user);
@@ -100,10 +119,11 @@ router.post("/auth/login", async (req, res) => {
     if (!valid) return res.status(401).json({ error: "invalid_credentials" });
 
     await updateStreak(Number(user.id), req.log);
+    await ensureOwnerPrivileges(Number(user.id), cleanEmail);
 
     // Re-fetch updated row
     const { rows: updated } = await pool.query(
-      "SELECT id, name, email, role, xp, level, streak FROM users WHERE id = $1",
+      "SELECT id, name, email, role, xp, level, streak, premium_plan, premium_expires_at FROM users WHERE id = $1",
       [user.id],
     );
     const fresh = updated[0] as Record<string, unknown>;
@@ -121,7 +141,7 @@ router.post("/auth/login", async (req, res) => {
 router.get("/auth/me", requireAuth, async (req, res) => {
   try {
     const { rows } = await pool.query(
-      "SELECT id, name, email, role, xp, level, streak, bio, avatar_url, created_at, last_login FROM users WHERE id = $1",
+      "SELECT id, name, email, role, xp, level, streak, bio, avatar_url, created_at, last_login, premium_plan, premium_expires_at FROM users WHERE id = $1",
       [req.user!.userId],
     );
     if (rows.length === 0) return res.status(404).json({ error: "user_not_found" });

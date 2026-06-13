@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getToken } from "@/lib/auth/AuthContext";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface Deck { id: number; title: string; description?: string; topic?: string; color?: string; card_count: number; }
 interface Card { id: number; front: string; back: string; hint?: string; difficulty: number; next_review: string; }
@@ -21,6 +22,7 @@ function colorValue(c: string | undefined) {
 
 /* ── Study mode ─────────────────────────────────────────── */
 function StudyMode({ deck, cards, onExit }: { deck: Deck; cards: Card[]; onExit: () => void }) {
+  const { t } = useI18n();
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(false);
@@ -44,10 +46,10 @@ function StudyMode({ deck, cards, onExit }: { deck: Deck; cards: Card[]; onExit:
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="text-center max-w-sm">
           <div className="text-5xl mb-4">🎉</div>
-          <h2 className="text-2xl font-bold text-ink mb-2">Session Complete!</h2>
-          <p className="text-muted-foreground mb-6">{cards.length} cards reviewed</p>
+          <h2 className="text-2xl font-bold text-ink mb-2">{t.flashcards.sessionComplete}</h2>
+          <p className="text-muted-foreground mb-6">{t.flashcards.cardsReviewed(cards.length)}</p>
           <div className="grid grid-cols-3 gap-3 mb-8">
-            {[{ label: "Easy", count: results.easy, color: "#10b981" }, { label: "Good", count: results.good, color: "var(--gold)" }, { label: "Hard", count: results.hard, color: "#ef4444" }].map((r) => (
+            {[{ label: t.flashcards.easy, count: results.easy, color: "#10b981" }, { label: t.flashcards.good, count: results.good, color: "var(--gold)" }, { label: t.flashcards.hard, count: results.hard, color: "#ef4444" }].map((r) => (
               <div key={r.label} className="rounded-2xl border border-border/60 bg-card p-4 text-center">
                 <p className="text-2xl font-bold" style={{ color: r.color }}>{r.count}</p>
                 <p className="text-xs text-muted-foreground">{r.label}</p>
@@ -55,7 +57,7 @@ function StudyMode({ deck, cards, onExit }: { deck: Deck; cards: Card[]; onExit:
             ))}
           </div>
           <button onClick={onExit} className="px-6 py-3 rounded-xl text-white font-semibold" style={{ background: "var(--gradient-gold)" }}>
-            Back to Decks
+            {t.flashcards.backToDecks}
           </button>
         </div>
       </div>
@@ -81,27 +83,27 @@ function StudyMode({ deck, cards, onExit }: { deck: Deck; cards: Card[]; onExit:
         {/* Card */}
         <div onClick={() => setFlipped((f) => !f)}
           className="w-full max-w-lg rounded-3xl border border-border/60 bg-card shadow-xl p-8 text-center cursor-pointer hover:shadow-2xl transition-shadow min-h-[220px] flex flex-col items-center justify-center gap-4">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">{flipped ? "Answer" : "Question"}</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">{flipped ? t.flashcards.answer : t.flashcards.question}</p>
           <p className="text-xl font-semibold text-ink leading-relaxed">{flipped ? card.back : card.front}</p>
-          {!flipped && card.hint && <p className="text-sm text-muted-foreground italic">Hint: {card.hint}</p>}
-          {!flipped && <p className="text-xs text-muted-foreground mt-4 opacity-60">Tap to reveal answer</p>}
+          {!flipped && card.hint && <p className="text-sm text-muted-foreground italic">{t.flashcards.hint(card.hint)}</p>}
+          {!flipped && <p className="text-xs text-muted-foreground mt-4 opacity-60">{t.flashcards.tapReveal}</p>}
         </div>
 
         {/* Rating buttons */}
         {flipped && (
           <div className="flex gap-3 mt-6">
             <button onClick={() => review(0)} className="flex-1 px-5 py-3 rounded-2xl text-sm font-semibold border-2 border-red-300 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors">
-              Hard 😓
+              {t.flashcards.hardBtn}
             </button>
             <button onClick={() => review(1)} className="flex-1 px-5 py-3 rounded-2xl text-sm font-semibold border-2 border-[var(--gold-soft)] text-[var(--gold-deep)] hover:bg-[var(--beige)] transition-colors">
-              Good 👍
+              {t.flashcards.goodBtn}
             </button>
             <button onClick={() => review(2)} className="flex-1 px-5 py-3 rounded-2xl text-sm font-semibold border-2 border-green-300 text-green-600 hover:bg-green-50 dark:hover:bg-green-950/30 transition-colors">
-              Easy ✅
+              {t.flashcards.easyBtn}
             </button>
           </div>
         )}
-        {!flipped && <p className="text-xs text-muted-foreground mt-4">Rate how well you know this card after flipping</p>}
+        {!flipped && <p className="text-xs text-muted-foreground mt-4">{t.flashcards.rateHint}</p>}
       </div>
     </div>
   );
@@ -109,6 +111,7 @@ function StudyMode({ deck, cards, onExit }: { deck: Deck; cards: Card[]; onExit:
 
 /* ── Main flashcards page ───────────────────────────────── */
 export function FlashcardsPage() {
+  const { t } = useI18n();
   const [decks, setDecks] = useState<Deck[]>([]);
   const [studyDeck, setStudyDeck] = useState<{ deck: Deck; cards: Card[] } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -146,7 +149,7 @@ export function FlashcardsPage() {
   }
 
   async function deleteDeck(id: number) {
-    if (!confirm("Delete this deck and all its cards?")) return;
+    if (!confirm(t.flashcards.deleteConfirm)) return;
     await fetch(`/api/flashcards/decks/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` } });
     await loadDecks();
   }
@@ -160,23 +163,23 @@ export function FlashcardsPage() {
       <main className="max-w-6xl mx-auto px-5 lg:px-10 py-10">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-ink">Flashcard Decks</h1>
-            <p className="text-muted-foreground mt-1">Create and review your medical flashcards</p>
+            <h1 className="text-3xl font-bold text-ink">{t.flashcards.title}</h1>
+            <p className="text-muted-foreground mt-1">{t.flashcards.subtitle}</p>
           </div>
           <button onClick={() => setShowCreate(true)} className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-semibold" style={{ background: "var(--gradient-gold)" }}>
-            + New Deck
+            {t.flashcards.newDeck}
           </button>
         </div>
 
-        {loading && <div className="text-center py-16 text-muted-foreground">Loading…</div>}
+        {loading && <div className="text-center py-16 text-muted-foreground">{t.flashcards.loading}</div>}
 
         {!loading && decks.length === 0 && (
           <div className="text-center py-20">
             <div className="text-5xl mb-4">🗂</div>
-            <h2 className="text-xl font-bold text-ink mb-2">No flashcard decks yet</h2>
-            <p className="text-muted-foreground mb-6">Create your first deck to start studying</p>
+            <h2 className="text-xl font-bold text-ink mb-2">{t.flashcards.emptyTitle}</h2>
+            <p className="text-muted-foreground mb-6">{t.flashcards.emptyBody}</p>
             <button onClick={() => setShowCreate(true)} className="px-6 py-3 rounded-xl text-white font-semibold" style={{ background: "var(--gradient-gold)" }}>
-              Create First Deck
+              {t.flashcards.createFirst}
             </button>
           </div>
         )}
@@ -198,11 +201,11 @@ export function FlashcardsPage() {
                 </div>
                 <h3 className="font-bold text-ink text-lg mb-1">{deck.title}</h3>
                 {deck.description && <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{deck.description}</p>}
-                <p className="text-xs text-muted-foreground mb-4">{deck.card_count} cards</p>
+                <p className="text-xs text-muted-foreground mb-4">{t.flashcards.cardsCount(deck.card_count)}</p>
                 <button onClick={() => openDeck(deck)} disabled={deck.card_count === 0}
                   className="w-full py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-40 transition-all hover:opacity-90"
                   style={{ background: colorValue(deck.color) }}>
-                  {deck.card_count === 0 ? "No cards yet" : `Study ${deck.card_count} cards →`}
+                  {deck.card_count === 0 ? t.flashcards.noCards : t.flashcards.studyCards(deck.card_count)}
                 </button>
               </div>
             </div>
@@ -213,14 +216,14 @@ export function FlashcardsPage() {
         {showCreate && (
           <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-foreground/20 backdrop-blur-sm">
             <div className="bg-card rounded-3xl shadow-2xl p-8 w-full max-w-md">
-              <h2 className="text-xl font-bold text-ink mb-5">New Flashcard Deck</h2>
+              <h2 className="text-xl font-bold text-ink mb-5">{t.flashcards.modalTitle}</h2>
               <form onSubmit={createDeck} className="space-y-4">
-                <input required value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Deck title (e.g. Anatomy Block 2)"
+                <input required value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder={t.flashcards.titlePlaceholder}
                   className="w-full h-11 rounded-xl border border-border/70 bg-background px-4 text-sm focus:outline-none focus:border-[var(--gold-soft)]" />
-                <textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Description (optional)" rows={2}
+                <textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder={t.flashcards.descPlaceholder} rows={2}
                   className="w-full rounded-xl border border-border/70 bg-background px-4 py-3 text-sm resize-none focus:outline-none focus:border-[var(--gold-soft)]" />
                 <div>
-                  <p className="text-sm font-medium mb-2">Color</p>
+                  <p className="text-sm font-medium mb-2">{t.flashcards.color}</p>
                   <div className="flex gap-2">
                     {DECK_COLORS.map((c) => (
                       <button key={c.id} type="button" onClick={() => setNewColor(c.id)}
@@ -230,9 +233,9 @@ export function FlashcardsPage() {
                   </div>
                 </div>
                 <div className="flex gap-3 pt-2">
-                  <button type="button" onClick={() => setShowCreate(false)} className="flex-1 py-2.5 rounded-xl border border-border/60 text-sm font-medium">Cancel</button>
+                  <button type="button" onClick={() => setShowCreate(false)} className="flex-1 py-2.5 rounded-xl border border-border/60 text-sm font-medium">{t.flashcards.cancel}</button>
                   <button type="submit" disabled={creating} className="flex-1 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60" style={{ background: "var(--gradient-gold)" }}>
-                    {creating ? "Creating…" : "Create Deck"}
+                    {creating ? t.flashcards.creating : t.flashcards.createDeck}
                   </button>
                 </div>
               </form>

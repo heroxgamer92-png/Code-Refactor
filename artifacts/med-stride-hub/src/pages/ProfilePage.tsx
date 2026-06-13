@@ -4,6 +4,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { useAuth, getToken } from "@/lib/auth/AuthContext";
 import { CameraIcon, CrownIcon } from "@/components/ToolIcons";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import type { Translations } from "@/lib/i18n/translations";
 
 /* ── Avatar upload helper ──────────────────────────────── */
 function resizeImage(file: File, maxPx = 300, quality = 0.82): Promise<string> {
@@ -28,18 +30,28 @@ function resizeImage(file: File, maxPx = 300, quality = 0.82): Promise<string> {
 
 /* ── Account type badge ────────────────────────────────── */
 function AccountBadge({ role, premiumPlan }: { role: string; premiumPlan?: string | null }) {
+  const { t } = useI18n();
   if (role === "owner") {
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white"
         style={{ background: "var(--gradient-gold)" }}>
         <CrownIcon className="w-3 h-3" />
-        Owner — Lifetime Premium
+        {t.profile.badgeOwner}
       </span>
     );
   }
-  if (premiumPlan === "monthly") return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white bg-amber-500">⭐ Premium (Monthly)</span>;
-  if (premiumPlan === "yearly") return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white bg-amber-600">⭐ Premium (Yearly)</span>;
-  return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-border/60 text-muted-foreground bg-muted/40">Free Account</span>;
+  if (premiumPlan === "lifetime") return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white" style={{ background: "var(--gradient-gold)" }}>{t.profile.badgeLifetime}</span>;
+  if (premiumPlan === "monthly") return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white bg-amber-500">{t.profile.badgeMonthly}</span>;
+  if (premiumPlan === "yearly") return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white bg-amber-600">{t.profile.badgeYearly}</span>;
+  return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-border/60 text-muted-foreground bg-muted/40">{t.profile.badgeFree}</span>;
+}
+
+function accountTypeLabel(t: Translations, role: string, premiumPlan?: string | null): string {
+  if (role === "owner") return t.profile.typeOwner;
+  if (premiumPlan === "lifetime") return t.profile.typeLifetime;
+  if (premiumPlan === "yearly") return t.profile.typeYearly;
+  if (premiumPlan === "monthly") return t.profile.typeMonthly;
+  return t.profile.typeFree;
 }
 
 /* ── Avatar component ──────────────────────────────────── */
@@ -61,12 +73,15 @@ function Avatar({ src, initials, size = 96 }: { src?: string; initials: string; 
 /* ── Main Profile Page ─────────────────────────────────── */
 export function ProfilePage() {
   const { user, refreshUser } = useAuth();
+  const { t, locale } = useI18n();
   const [editMode, setEditMode] = useState(false);
   const [name, setName] = useState(user?.name ?? "");
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
+  const [saveOk, setSaveOk] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState("");
+  const [uploadOk, setUploadOk] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!user) return null;
@@ -75,7 +90,7 @@ export function ProfilePage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || name.trim().length < 2) { setSaveMsg("Name must be at least 2 characters."); return; }
+    if (!name.trim() || name.trim().length < 2) { setSaveOk(false); setSaveMsg(t.profile.msgNameShort); return; }
     setSaving(true); setSaveMsg("");
     try {
       const r = await fetch("/api/user/profile", {
@@ -86,13 +101,16 @@ export function ProfilePage() {
       if (r.ok) {
         await refreshUser();
         setEditMode(false);
-        setSaveMsg("Profile updated successfully.");
+        setSaveOk(true);
+        setSaveMsg(t.profile.msgUpdated);
         setTimeout(() => setSaveMsg(""), 3000);
       } else {
-        setSaveMsg("Failed to update. Please try again.");
+        setSaveOk(false);
+        setSaveMsg(t.profile.msgUpdateFail);
       }
     } catch {
-      setSaveMsg("Connection error.");
+      setSaveOk(false);
+      setSaveMsg(t.profile.msgConnError);
     } finally {
       setSaving(false);
     }
@@ -101,11 +119,11 @@ export function ProfilePage() {
   async function handleAvatarSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) { setUploadMsg("Please select an image file."); return; }
+    if (!file.type.startsWith("image/")) { setUploadOk(false); setUploadMsg(t.profile.msgSelectImage); return; }
     setUploading(true); setUploadMsg("");
     try {
       const base64 = await resizeImage(file);
-      if (base64.length > 300_000) { setUploadMsg("Image is too large. Please choose a smaller image."); setUploading(false); return; }
+      if (base64.length > 300_000) { setUploadOk(false); setUploadMsg(t.profile.msgImageTooLarge); setUploading(false); return; }
       const r = await fetch("/api/user/avatar", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
@@ -113,13 +131,16 @@ export function ProfilePage() {
       });
       if (r.ok) {
         await refreshUser();
-        setUploadMsg("Profile photo updated!");
+        setUploadOk(true);
+        setUploadMsg(t.profile.msgPhotoUpdated);
         setTimeout(() => setUploadMsg(""), 3000);
       } else {
-        setUploadMsg("Upload failed. Please try again.");
+        setUploadOk(false);
+        setUploadMsg(t.profile.msgUploadFail);
       }
     } catch {
-      setUploadMsg("Connection error.");
+      setUploadOk(false);
+      setUploadMsg(t.profile.msgConnError);
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -134,7 +155,7 @@ export function ProfilePage() {
         method: "DELETE",
         headers: { Authorization: `Bearer ${getToken()}` },
       });
-      if (r.ok) { await refreshUser(); setUploadMsg("Profile photo removed."); setTimeout(() => setUploadMsg(""), 3000); }
+      if (r.ok) { await refreshUser(); setUploadOk(true); setUploadMsg(t.profile.msgPhotoRemoved); setTimeout(() => setUploadMsg(""), 3000); }
     } catch {}
     finally { setUploading(false); }
   }
@@ -145,8 +166,8 @@ export function ProfilePage() {
       <SiteHeader />
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
         <div className="mb-8">
-          <p className="text-xs uppercase tracking-[0.32em] text-[var(--gold-deep)] font-semibold mb-2">Account</p>
-          <h1 className="text-3xl font-bold text-ink">My Profile</h1>
+          <p className="text-xs uppercase tracking-[0.32em] text-[var(--gold-deep)] font-semibold mb-2">{t.profile.eyebrow}</p>
+          <h1 className="text-3xl font-bold text-ink">{t.profile.title}</h1>
         </div>
 
         {/* Profile card */}
@@ -161,7 +182,7 @@ export function ProfilePage() {
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
-                  title="Change profile photo"
+                  title={t.profile.changePhoto}
                   className="absolute -bottom-1 -end-1 w-8 h-8 rounded-full border-2 border-background flex items-center justify-center text-white transition-all hover:scale-110 disabled:opacity-50"
                   style={{ background: "var(--gradient-gold)" }}>
                   {uploading
@@ -174,12 +195,12 @@ export function ProfilePage() {
               <div className="text-center sm:text-start flex-1 min-w-0">
                 <h2 className="text-xl font-bold text-ink mb-1 truncate">{user.name}</h2>
                 <p className="text-sm text-muted-foreground mb-3 truncate">{user.email}</p>
-                <AccountBadge role={user.role} />
+                <AccountBadge role={user.role} premiumPlan={user.premium_plan} />
               </div>
             </div>
 
             {uploadMsg && (
-              <div className={`mb-5 px-4 py-2.5 rounded-xl text-sm ${uploadMsg.includes("!") || uploadMsg.includes("removed") ? "bg-green-50 dark:bg-green-950/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800" : "bg-red-50 dark:bg-red-950/20 text-red-600 border border-red-200"}`}>
+              <div className={`mb-5 px-4 py-2.5 rounded-xl text-sm ${uploadOk ? "bg-green-50 dark:bg-green-950/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800" : "bg-red-50 dark:bg-red-950/20 text-red-600 border border-red-200"}`}>
                 {uploadMsg}
               </div>
             )}
@@ -187,14 +208,14 @@ export function ProfilePage() {
             {/* Info fields */}
             <div className="space-y-4 mb-6">
               {[
-                { label: "Full Name", value: user.name },
-                { label: "Email Address", value: user.email },
-                { label: "Account Type", value: user.role === "owner" ? "Owner / Lifetime Premium" : "Free" },
+                { label: t.profile.fullName, value: user.name },
+                { label: t.profile.emailAddress, value: user.email },
+                { label: t.profile.accountType, value: accountTypeLabel(t, user.role, user.premium_plan) },
                 {
-                  label: "Member Since",
+                  label: t.profile.memberSince,
                   value: user.created_at
-                    ? new Date(user.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-                    : "—"
+                    ? new Date(user.created_at).toLocaleDateString(locale === "ar" ? "ar" : "en-US", { year: "numeric", month: "long", day: "numeric" })
+                    : t.profile.notAvailable
                 },
               ].map((field) => (
                 <div key={field.label} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 py-3 border-b border-border/40 last:border-0">
@@ -208,22 +229,22 @@ export function ProfilePage() {
             {editMode ? (
               <form onSubmit={handleSave} className="space-y-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-2">New Display Name</label>
+                  <label className="block text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-2">{t.profile.newDisplayName}</label>
                   <input
                     type="text" value={name} onChange={(e) => setName(e.target.value)} autoFocus required minLength={2} maxLength={80}
                     className="w-full h-11 rounded-xl border border-border/70 bg-background px-4 text-sm focus:outline-none focus:border-[var(--gold-soft)] transition-colors"
                   />
                 </div>
-                {saveMsg && <p className={`text-sm ${saveMsg.includes("success") ? "text-green-600 dark:text-green-400" : "text-red-500"}`}>{saveMsg}</p>}
+                {saveMsg && <p className={`text-sm ${saveOk ? "text-green-600 dark:text-green-400" : "text-red-500"}`}>{saveMsg}</p>}
                 <div className="flex gap-3">
                   <button type="submit" disabled={saving}
                     className="px-6 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-50 transition-all hover:scale-[1.02]"
                     style={{ background: "var(--gradient-gold)" }}>
-                    {saving ? "Saving…" : "Save Changes"}
+                    {saving ? t.profile.saving : t.profile.saveChanges}
                   </button>
                   <button type="button" onClick={() => { setEditMode(false); setName(user.name); setSaveMsg(""); }}
                     className="px-6 py-2.5 rounded-xl border border-border/60 text-sm font-medium text-foreground/80 hover:bg-accent transition-colors">
-                    Cancel
+                    {t.profile.cancel}
                   </button>
                 </div>
               </form>
@@ -232,17 +253,17 @@ export function ProfilePage() {
                 <button onClick={() => { setEditMode(true); setName(user.name); }}
                   className="px-6 py-2.5 rounded-xl text-white text-sm font-semibold transition-all hover:scale-[1.02]"
                   style={{ background: "var(--gradient-gold)" }}>
-                  Edit Profile
+                  {t.profile.editProfile}
                 </button>
                 {user.avatar_url && (
                   <button onClick={handleRemoveAvatar} disabled={uploading}
                     className="px-6 py-2.5 rounded-xl border border-red-200 dark:border-red-800 text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors disabled:opacity-50">
-                    Remove Photo
+                    {t.profile.removePhoto}
                   </button>
                 )}
               </div>
             )}
-            {saveMsg && !editMode && (
+            {saveMsg && !editMode && saveOk && (
               <p className="mt-4 text-sm text-green-600 dark:text-green-400">{saveMsg}</p>
             )}
           </div>
@@ -250,7 +271,7 @@ export function ProfilePage() {
 
         {/* Upload instructions */}
         <p className="mt-6 text-xs text-muted-foreground text-center">
-          Click the camera icon on your avatar to upload a photo. Supported formats: JPG, PNG, WebP (max ~2MB).
+          {t.profile.uploadHint}
         </p>
       </main>
       <SiteFooter />

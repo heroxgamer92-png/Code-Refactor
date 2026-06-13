@@ -2,24 +2,18 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth, getToken } from "@/lib/auth/AuthContext";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface Message { role: "user" | "assistant"; content: string; }
 
-const MODES = [
-  { id: "chat", label: "General Chat", icon: "💬", prompt: "" },
-  { id: "quiz", label: "Generate Quiz", icon: "📝", prompt: "Generate 5 MCQ questions about: " },
-  { id: "explain", label: "Explain Topic", icon: "🔬", prompt: "Explain this medical concept in detail with clinical significance: " },
-  { id: "clinical", label: "Clinical Case", icon: "🏥", prompt: "Create a clinical case scenario about: " },
-  { id: "mnemonic", label: "Mnemonics", icon: "🧠", prompt: "Create memorable mnemonics to remember: " },
-];
+type ModeId = "chat" | "quiz" | "explain" | "clinical" | "mnemonic";
 
-const SUGGESTIONS = [
-  "Explain the mechanism of action of beta blockers",
-  "What are the signs of meningitis?",
-  "Describe the brachial plexus anatomy",
-  "How does the renin-angiotensin system work?",
-  "Differential diagnosis for chest pain",
-  "Pharmacology of ACE inhibitors",
+const MODES: Array<{ id: ModeId; icon: string }> = [
+  { id: "chat", icon: "💬" },
+  { id: "quiz", icon: "📝" },
+  { id: "explain", icon: "🔬" },
+  { id: "clinical", icon: "🏥" },
+  { id: "mnemonic", icon: "🧠" },
 ];
 
 function MessageBubble({ msg }: { msg: Message }) {
@@ -51,11 +45,13 @@ function MessageBubble({ msg }: { msg: Message }) {
 }
 
 export function AIAssistantPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
-  const [activeMode, setActiveMode] = useState(MODES[0]);
+  const [activeModeId, setActiveModeId] = useState<ModeId>("chat");
+  const activePrompt = t.aiAssistant.modes[activeModeId].prompt;
   const chatRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -103,12 +99,12 @@ export function AIAssistantPage() {
         }
       }
     } catch {
-      setMessages((prev) => [...prev.slice(0, -1), { role: "assistant", content: "Sorry, an error occurred. Please try again." }]);
+      setMessages((prev) => [...prev.slice(0, -1), { role: "assistant", content: t.aiAssistant.error }]);
     } finally {
       setStreaming(false);
       setTimeout(() => inputRef.current?.focus(), 100);
     }
-  }, [streaming, messages]);
+  }, [streaming, messages, t]);
 
   function handleKey(e: React.KeyboardEvent) {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(input); }
@@ -125,15 +121,15 @@ export function AIAssistantPage() {
         {/* Mode selector */}
         <div className="flex gap-2 overflow-x-auto pb-1 flex-shrink-0">
           {MODES.map((m) => (
-            <button key={m.id} onClick={() => setActiveMode(m)}
+            <button key={m.id} onClick={() => setActiveModeId(m.id)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium flex-shrink-0 transition-all ${
-                activeMode.id === m.id
+                activeModeId === m.id
                   ? "text-white"
                   : "bg-card border border-border/60 text-muted-foreground hover:text-foreground"
               }`}
-              style={activeMode.id === m.id ? { background: "var(--gradient-gold)" } : undefined}
+              style={activeModeId === m.id ? { background: "var(--gradient-gold)" } : undefined}
             >
-              {m.icon} {m.label}
+              {m.icon} {t.aiAssistant.modes[m.id].label}
             </button>
           ))}
         </div>
@@ -143,12 +139,12 @@ export function AIAssistantPage() {
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center py-8">
               <div className="text-5xl mb-4">🩺</div>
-              <h2 className="text-xl font-bold text-ink mb-2">MED AI Assistant</h2>
+              <h2 className="text-xl font-bold text-ink mb-2">{t.aiAssistant.emptyTitle}</h2>
               <p className="text-muted-foreground text-sm mb-6 max-w-sm">
-                Your AI-powered medical tutor. Ask any medical question, request explanations, generate quizzes, or explore clinical cases.
+                {t.aiAssistant.emptyBody}
               </p>
               <div className="grid sm:grid-cols-2 gap-2 w-full max-w-lg">
-                {SUGGESTIONS.map((s) => (
+                {t.aiAssistant.suggestions.map((s) => (
                   <button key={s} onClick={() => useSuggestion(s)}
                     className="text-xs text-start px-3 py-2.5 rounded-xl border border-border/60 bg-background hover:border-[var(--gold-soft)] hover:bg-accent/50 transition-colors text-foreground/80">
                     {s}
@@ -167,23 +163,23 @@ export function AIAssistantPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKey}
-            placeholder={activeMode.prompt || "Ask any medical question… (Enter to send, Shift+Enter for new line)"}
+            placeholder={activePrompt || t.aiAssistant.placeholder}
             rows={2}
             disabled={streaming}
             className="w-full rounded-2xl border border-border/60 bg-card px-4 pt-3 pb-10 text-sm resize-none focus:outline-none focus:border-[var(--gold-soft)] transition-colors disabled:opacity-60"
           />
           <button
-            onClick={() => sendMessage(activeMode.prompt ? activeMode.prompt + input : input)}
+            onClick={() => sendMessage(activePrompt ? activePrompt + input : input)}
             disabled={!input.trim() || streaming}
             className="absolute bottom-3 end-3 h-8 px-4 rounded-xl text-white text-xs font-semibold disabled:opacity-40 transition-all hover:scale-[1.03]"
             style={{ background: "var(--gradient-gold)" }}
           >
-            {streaming ? "…" : "Send"}
+            {streaming ? "…" : t.aiAssistant.send}
           </button>
           {messages.length > 0 && (
             <button onClick={() => setMessages([])}
               className="absolute bottom-3 start-3 text-xs text-muted-foreground hover:text-foreground transition-colors">
-              Clear chat
+              {t.aiAssistant.clearChat}
             </button>
           )}
         </div>

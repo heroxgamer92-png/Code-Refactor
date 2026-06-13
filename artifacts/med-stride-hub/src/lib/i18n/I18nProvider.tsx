@@ -46,7 +46,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, [locale, setLocale]);
 
   const value = useMemo<I18nContextValue>(() => {
-    const t = translations[locale];
+    const t = translations[locale] as Translations;
     return { locale, dir: t.dir as "ltr" | "rtl", t, setLocale, toggle };
   }, [locale, setLocale, toggle]);
 

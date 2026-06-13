@@ -8,6 +8,7 @@ import aiRouter from "./ai";
 import flashcardsRouter from "./flashcards";
 import forumRouter from "./forum";
 import userRouter from "./user";
+import paymentsRouter from "./payments";
 
 const router: IRouter = Router();
 
@@ -17,6 +18,7 @@ router.use(aiRouter);
 router.use(flashcardsRouter);
 router.use(forumRouter);
 router.use(userRouter);
+router.use(paymentsRouter);
 router.use(contactRouter);
 router.use(analyticsRouter);
 router.use(adminRouter);

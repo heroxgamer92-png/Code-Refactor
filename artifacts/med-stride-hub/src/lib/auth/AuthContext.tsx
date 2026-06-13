@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from "react";
+import { getPremiumStatus, type PremiumStatus } from "@workspace/premium";
 
 export interface User {
   id: number;
@@ -24,6 +25,8 @@ interface AuthState {
 }
 
 interface AuthContextValue extends AuthState {
+  premiumStatus: PremiumStatus;
+  isPremium: boolean;
   login: (email: string, password: string) => Promise<{ user: User; isNew: boolean }>;
   register: (name: string, email: string, password: string) => Promise<{ user: User; isNew: boolean }>;
   logout: () => void;
@@ -93,7 +96,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     fetch("/api/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${state.token}` } }).catch(() => {});
   }, [state.token]);
 
-  const value = useMemo<AuthContextValue>(() => ({ ...state, login, register, logout, refreshUser }), [state, login, register, logout, refreshUser]);
+  const premiumStatus = useMemo(() => getPremiumStatus(state.user), [state.user]);
+  const value = useMemo<AuthContextValue>(
+    () => ({ ...state, premiumStatus, isPremium: premiumStatus.isPremium, login, register, logout, refreshUser }),
+    [state, premiumStatus, login, register, logout, refreshUser],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

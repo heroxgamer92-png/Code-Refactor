@@ -76,6 +76,14 @@ export const community = {
       createAccountNow: "Create free account now →",
       maybeLater: "Maybe later",
 
+      choosePaymentMethod: "Choose a payment method",
+      continueLabel: "Continue",
+      processingLabel: "Processing…",
+      comingSoonStatus: "Coming soon",
+      totalLabel: "Total",
+      couponDiscountLabel: (pct: number) => `Coupon (−${pct}%)`,
+      checkoutComingSoonMsg: "Payments are launching soon — you'll be notified the moment checkout goes live.",
+
       couponTitle: "Have a discount code?",
       couponSubtitle: "Discount codes apply to the Monthly Premium plan only.",
       couponPlaceholder: "e.g. EASYA5012A4",
@@ -285,6 +293,14 @@ export const community = {
       waitlistNote: "احصل على إشعار عند تفعيل المدفوعات — انضم إلى قائمة الانتظار أدناه.",
       createAccountNow: "أنشئ حسابًا مجانيًا الآن ←",
       maybeLater: "ربما لاحقًا",
+
+      choosePaymentMethod: "اختر طريقة الدفع",
+      continueLabel: "متابعة",
+      processingLabel: "جارٍ المعالجة…",
+      comingSoonStatus: "قريبًا",
+      totalLabel: "الإجمالي",
+      couponDiscountLabel: (pct: number) => `قسيمة (−${pct}%)`,
+      checkoutComingSoonMsg: "المدفوعات ستُطلق قريبًا — ستتلقى إشعارًا فور تفعيل بوابة الدفع.",
 
       couponTitle: "هل لديك رمز خصم؟",
       couponSubtitle: "رموز الخصم تنطبق على خطة المميز الشهري فقط.",

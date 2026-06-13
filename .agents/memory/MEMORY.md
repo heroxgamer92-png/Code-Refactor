@@ -1,4 +1,4 @@
 - [Easy A+ rebrand](easya-rebrand.md) — platform renamed from "zIAd's MED" to "Easy A⁺"; all pages/components updated; admin route kept at /zm-admin.
-- [Premium & coupons](premium-coupons.md) — discount_codes table + users.premium_plan column added; coupon format EASYA{pct}{6hex}; apply-coupon endpoint in auth.ts; monthly-only.
+- [Premium & coupons](premium-coupons.md) — shared `@workspace/premium` lib is SoT for PLANS/status/coupon math; provider abstraction (Stripe/Paymob stubs) in api-server; validate≠redeem; monthly-only coupons.
 - [i18n translations](i18n-translations.md) — en/ar in one object, type derived from en only so ar key gaps render undefined; verify parity manually after edits.
 - [Icon system (no emojis)](icon-system.md) — gold line-art SVGs in ToolIcons.tsx; emojis banned site-wide; ✓ → ← kept as typographic.

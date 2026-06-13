@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
+import { buildCouponCode, isValidDiscountPercent, computeExpiry } from "@workspace/premium";
 import { verifyToken } from "../middlewares/auth";
 import crypto from "crypto";
 
@@ -126,12 +127,12 @@ router.get("/admin/users", requireAdmin, async (req, res) => {
 router.post("/admin/coupons/generate", requireAdmin, async (req, res) => {
   const { discount_percent } = req.body ?? {};
   const pct = Number(discount_percent);
-  if (!pct || pct < 1 || pct > 100) {
+  if (!isValidDiscountPercent(pct)) {
     return res.status(400).json({ error: "discount_percent must be 1-100" });
   }
   try {
-    const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
-    const code = `EASYA${pct}${suffix}`;
+    const suffix = crypto.randomBytes(3).toString("hex");
+    const code = buildCouponCode(pct, suffix);
     await pool.query(
       "INSERT INTO discount_codes (code, discount_percent, plan) VALUES ($1, $2, 'monthly')",
       [code, pct],
@@ -174,10 +175,10 @@ router.post("/admin/users/:id/set-premium", requireAdmin, async (req, res) => {
     } else if (plan === "lifetime") {
       await pool.query("UPDATE users SET premium_plan = $1, premium_expires_at = NULL WHERE id = $2", [plan, userId]);
     } else {
-      const interval = plan === "yearly" ? "1 year" : "1 month";
+      const expiresAt = computeExpiry(plan);
       await pool.query(
-        `UPDATE users SET premium_plan = $1, premium_expires_at = NOW() + INTERVAL '${interval}' WHERE id = $2`,
-        [plan, userId],
+        "UPDATE users SET premium_plan = $1, premium_expires_at = $2 WHERE id = $3",
+        [plan, expiresAt, userId],
       );
     }
     return res.json({ ok: true });

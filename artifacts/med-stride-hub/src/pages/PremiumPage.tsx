@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { useAuth, getToken } from "@/lib/auth/AuthContext";
+import { PLANS, formatUsd, previewPrice, type ProviderInfo, type PaymentProviderId, type PurchasablePlanId } from "@workspace/premium";
+
+interface AppliedCoupon { code: string; discount_percent: number }
 
 function CheckIcon() {
   return (
@@ -13,10 +17,60 @@ function CheckIcon() {
   );
 }
 
-/* ── Checkout placeholder modal ────────────────────────── */
-function CheckoutModal({ plan, onClose }: { plan: "monthly" | "yearly"; onClose: () => void }) {
+/* ── Checkout modal wired to the payment-provider abstraction ──────────── */
+function CheckoutModal({ plan, coupon, onClose }: { plan: PurchasablePlanId; coupon: AppliedCoupon | null; onClose: () => void }) {
   const { t } = useI18n();
+  const { isPremium } = useAuth();
   const features = plan === "monthly" ? t.premium.monthlyFeatures : t.premium.yearlyFeatures;
+
+  const [providers, setProviders] = useState<ProviderInfo[]>([]);
+  const [selected, setSelected] = useState<PaymentProviderId | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const [resultMsg, setResultMsg] = useState<string | null>(null);
+
+  /* Coupon only applies to coupon-eligible plans (monthly). */
+  const preview = previewPrice(plan, coupon && PLANS[plan].couponEligible ? coupon.discount_percent : null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/payments/providers")
+      .then((r) => r.json())
+      .then((d: { providers?: ProviderInfo[] }) => {
+        if (!alive) return;
+        const list = d.providers ?? [];
+        setProviders(list);
+        setSelected(list[0]?.id ?? null);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  const token = getToken();
+
+  async function startCheckout() {
+    if (!selected) return;
+    setProcessing(true);
+    setResultMsg(null);
+    try {
+      const r = await fetch("/api/payments/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token ?? ""}` },
+        body: JSON.stringify({ plan, provider: selected, couponCode: preview.couponApplied ? coupon?.code : undefined }),
+      });
+      const data = await r.json() as { checkout?: { status: string; url?: string } };
+      if (r.ok && data.checkout?.status === "redirect" && data.checkout.url) {
+        window.location.href = data.checkout.url;
+        return;
+      }
+      /* Any non-redirect outcome (coming_soon / not_configured) → friendly note. */
+      setResultMsg(t.premium.checkoutComingSoonMsg);
+    } catch {
+      setResultMsg(t.premium.couponConnError);
+    } finally {
+      setProcessing(false);
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm" onClick={onClose} />
@@ -39,35 +93,96 @@ function CheckoutModal({ plan, onClose }: { plan: "monthly" | "yearly"; onClose:
             {t.premium.checkoutDesc}
           </p>
 
-          <div className="rounded-2xl border border-border/50 bg-muted/30 p-4 mb-6 text-start">
-            <p className="text-xs font-semibold text-ink mb-2 uppercase tracking-wider">{t.premium.whatsIncluded}</p>
-            <ul className="space-y-1.5">
-              {features.slice(0, 4).map((f) => (
-                <li key={f} className="flex items-center gap-2 text-xs text-foreground/75">
-                  <span className="text-[var(--gold-deep)]"><CheckIcon /></span>
-                  {f}
-                </li>
-              ))}
-            </ul>
+          {/* Price summary */}
+          <div className="rounded-2xl border border-border/50 bg-muted/30 p-4 mb-6 text-start space-y-1.5">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-foreground/75">{plan === "monthly" ? t.premium.planMonthlyTitle : t.premium.planYearlyTitle}</span>
+              <span className="text-foreground/75">{formatUsd(preview.basePrice)}</span>
+            </div>
+            {preview.couponApplied && (
+              <div className="flex items-center justify-between text-sm text-green-600 dark:text-green-400">
+                <span>{t.premium.couponDiscountLabel(preview.discountPercent)}</span>
+                <span>−{formatUsd(Math.round((preview.basePrice - preview.finalPrice) * 100) / 100)}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between text-base font-bold text-ink pt-1.5 border-t border-border/50">
+              <span>{t.premium.totalLabel}</span>
+              <span>{formatUsd(preview.finalPrice)}</span>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 p-3.5 mb-6">
-            <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
-              {t.premium.waitlistNote}
-            </p>
-          </div>
+          {token && !isPremium ? (
+            <>
+              {/* Provider selection */}
+              <p className="text-xs font-semibold text-ink mb-2 uppercase tracking-wider text-start">{t.premium.choosePaymentMethod}</p>
+              <div className="space-y-2 mb-6">
+                {providers.map((p) => (
+                  <button key={p.id} onClick={() => setSelected(p.id)}
+                    className={`w-full flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-start transition-all ${
+                      selected === p.id ? "border-[var(--gold-soft)] bg-[color-mix(in_oklab,var(--gold)_8%,transparent)]" : "border-border/60 hover:bg-accent"
+                    }`}>
+                    <span>
+                      <span className="block text-sm font-semibold text-ink">{p.name}</span>
+                      <span className="block text-xs text-muted-foreground">{p.description}</span>
+                    </span>
+                    {p.availability === "coming_soon" && (
+                      <span className="text-[0.6rem] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 whitespace-nowrap">
+                        {t.premium.comingSoonStatus}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
 
-          <div className="space-y-3">
-            <Link href="/signup"
-              className="block w-full py-3 rounded-2xl text-white text-sm font-semibold text-center transition-all hover:scale-[1.02]"
-              style={{ background: "var(--gradient-gold)" }}>
-              {t.premium.createAccountNow}
-            </Link>
-            <button onClick={onClose}
-              className="block w-full py-3 rounded-2xl border border-border/60 text-sm font-medium text-foreground/80 hover:bg-accent transition-colors">
-              {t.premium.maybeLater}
-            </button>
-          </div>
+              {resultMsg && (
+                <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 p-3.5 mb-6">
+                  <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">{resultMsg}</p>
+                </div>
+              )}
+
+              <div className="space-y-3">
+                <button onClick={startCheckout} disabled={!selected || processing}
+                  className="block w-full py-3 rounded-2xl text-white text-sm font-semibold text-center transition-all hover:scale-[1.02] disabled:opacity-50"
+                  style={{ background: "var(--gradient-gold)" }}>
+                  {processing ? t.premium.processingLabel : t.premium.continueLabel}
+                </button>
+                <button onClick={onClose}
+                  className="block w-full py-3 rounded-2xl border border-border/60 text-sm font-medium text-foreground/80 hover:bg-accent transition-colors">
+                  {t.premium.maybeLater}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="rounded-2xl border border-border/50 bg-muted/30 p-4 mb-6 text-start">
+                <p className="text-xs font-semibold text-ink mb-2 uppercase tracking-wider">{t.premium.whatsIncluded}</p>
+                <ul className="space-y-1.5">
+                  {features.slice(0, 4).map((f) => (
+                    <li key={f} className="flex items-center gap-2 text-xs text-foreground/75">
+                      <span className="text-[var(--gold-deep)]"><CheckIcon /></span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 p-3.5 mb-6">
+                <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">{t.premium.waitlistNote}</p>
+              </div>
+
+              <div className="space-y-3">
+                <Link href="/signup"
+                  className="block w-full py-3 rounded-2xl text-white text-sm font-semibold text-center transition-all hover:scale-[1.02]"
+                  style={{ background: "var(--gradient-gold)" }}>
+                  {t.premium.createAccountNow}
+                </Link>
+                <button onClick={onClose}
+                  className="block w-full py-3 rounded-2xl border border-border/60 text-sm font-medium text-foreground/80 hover:bg-accent transition-colors">
+                  {t.premium.maybeLater}
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -146,7 +261,7 @@ function PriceCard({
   );
 }
 
-function CouponSection() {
+function CouponSection({ onApplied }: { onApplied: (c: AppliedCoupon | null) => void }) {
   const { t } = useI18n();
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -157,22 +272,27 @@ function CouponSection() {
     if (!code.trim()) return;
     setStatus("loading");
     try {
-      const r = await fetch("/api/auth/apply-coupon", {
+      /* Validate (non-consuming) — the code is only redeemed on a completed payment. */
+      const r = await fetch("/api/payments/validate-coupon", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("zm_auth_token") ?? ""}` },
-        body: JSON.stringify({ code: code.trim().toUpperCase() }),
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken() ?? ""}` },
+        body: JSON.stringify({ code: code.trim().toUpperCase(), plan: "monthly" }),
       });
       const data = await r.json() as Record<string, unknown>;
       if (r.ok) {
+        const pct = data.discount_percent as number;
         setStatus("success");
-        setMessage(t.premium.couponSuccess(data.discount_percent as number));
+        setMessage(t.premium.couponSuccess(pct));
+        onApplied({ code: (data.code as string) ?? code.trim().toUpperCase(), discount_percent: pct });
       } else {
         setStatus("error");
         setMessage((data.error as string) ?? t.premium.couponInvalid);
+        onApplied(null);
       }
     } catch {
       setStatus("error");
       setMessage(t.premium.couponConnError);
+      onApplied(null);
     }
   }
 
@@ -230,14 +350,15 @@ function FAQ() {
 
 export function PremiumPage() {
   const { t } = useI18n();
-  const [checkoutPlan, setCheckoutPlan] = useState<"monthly" | "yearly" | null>(null);
+  const [checkoutPlan, setCheckoutPlan] = useState<PurchasablePlanId | null>(null);
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <GoldBackdrop />
       <SiteHeader />
 
-      {checkoutPlan && <CheckoutModal plan={checkoutPlan} onClose={() => setCheckoutPlan(null)} />}
+      {checkoutPlan && <CheckoutModal plan={checkoutPlan} coupon={coupon} onClose={() => setCheckoutPlan(null)} />}
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-20">
         {/* Header */}
@@ -275,7 +396,7 @@ export function PremiumPage() {
           />
           <PriceCard
             title={t.premium.planMonthlyTitle}
-            price="$3"
+            price={formatUsd(PLANS.monthly.price)}
             originalPrice={t.premium.planMonthlyOriginal}
             period={t.premium.planMonthlyPeriod}
             desc={t.premium.planMonthlyDesc}
@@ -287,7 +408,7 @@ export function PremiumPage() {
           />
           <PriceCard
             title={t.premium.planYearlyTitle}
-            price="$30"
+            price={formatUsd(PLANS.yearly.price)}
             originalPrice={t.premium.planYearlyOriginal}
             period={t.premium.planYearlyPeriod}
             desc={t.premium.planYearlyDesc}
@@ -298,7 +419,7 @@ export function PremiumPage() {
         </div>
 
         {/* Coupon */}
-        <CouponSection />
+        <CouponSection onApplied={setCoupon} />
 
         {/* Owner note */}
         <div className="max-w-lg mx-auto mt-6 rounded-2xl border border-[var(--gold-soft)]/40 p-4 text-center"

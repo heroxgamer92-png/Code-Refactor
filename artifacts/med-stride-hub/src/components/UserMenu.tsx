@@ -1,6 +1,40 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth/AuthContext";
+import {
+  StudyFlowIcon, PlannerIcon, StudyTwinIcon, ExamPanicIcon,
+  FlashcardIcon, ForumIcon, DashboardIcon, ProfileIcon, CrownIcon,
+} from "@/components/ToolIcons";
+
+function Avatar({ src, initials, size = 7 }: { src?: string; initials: string; size?: number }) {
+  const px = size * 4;
+  if (src) {
+    return (
+      <img src={src} alt="avatar" className={`rounded-full object-cover border-2 border-[var(--gold-soft)]/60 flex-shrink-0`}
+        style={{ width: px, height: px }} />
+    );
+  }
+  return (
+    <span
+      className="rounded-full flex items-center justify-center text-white font-bold flex-shrink-0"
+      style={{ width: px, height: px, background: "var(--gradient-gold)", fontSize: px * 0.28 }}>
+      {initials}
+    </span>
+  );
+}
+
+type MenuIconProps = { icon: React.ReactNode; label: string; path: string };
+
+const menuItems: Array<{ icon: React.ReactNode; label: string; path: string }> = [
+  { icon: <DashboardIcon className="w-4 h-4" />, label: "Dashboard", path: "/dashboard" },
+  { icon: <StudyFlowIcon className="w-4 h-4" />, label: "AI Study Flow", path: "/study-flow" },
+  { icon: <PlannerIcon className="w-4 h-4" />, label: "Smart Planner", path: "/study-planner" },
+  { icon: <StudyTwinIcon className="w-4 h-4" />, label: "Study Twin", path: "/study-twin" },
+  { icon: <ExamPanicIcon className="w-4 h-4" />, label: "Exam Panic Mode", path: "/exam-panic" },
+  { icon: <FlashcardIcon className="w-4 h-4" />, label: "Flashcards", path: "/flashcards" },
+  { icon: <ForumIcon className="w-4 h-4" />, label: "Community", path: "/forum" },
+  { icon: <ProfileIcon className="w-4 h-4" />, label: "My Profile", path: "/profile" },
+];
 
 export function UserMenu() {
   const { user, logout, isOwner } = useAuth();
@@ -18,20 +52,10 @@ export function UserMenu() {
   if (!user) return null;
 
   const initials = user.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  const xpProgress = Math.round((user.xp % 100));
+  const xpProgress = Math.round(user.xp % 100);
 
   function goTo(path: string) { navigate(path); setOpen(false); }
   function handleLogout() { logout(); navigate("/"); setOpen(false); }
-
-  const menuItems = [
-    { icon: "⬡", label: "Dashboard", path: "/dashboard" },
-    { icon: "🧠", label: "AI Study Flow", path: "/study-flow" },
-    { icon: "📅", label: "Smart Planner", path: "/study-planner" },
-    { icon: "👥", label: "Study Twin", path: "/study-twin" },
-    { icon: "⚡", label: "Exam Panic Mode", path: "/exam-panic" },
-    { icon: "🗂", label: "Flashcards", path: "/flashcards" },
-    { icon: "💬", label: "Community", path: "/forum" },
-  ];
 
   return (
     <div ref={ref} className="relative flex-shrink-0">
@@ -41,14 +65,7 @@ export function UserMenu() {
         aria-label="User menu"
         aria-expanded={open}
       >
-        {/* Avatar */}
-        <span
-          className="w-7 h-7 rounded-full flex items-center justify-center text-[0.7rem] font-bold text-white flex-shrink-0"
-          style={{ background: "var(--gradient-gold)" }}
-        >
-          {initials}
-        </span>
-        {/* Name + level */}
+        <Avatar src={user.avatar_url} initials={initials} size={7} />
         <div className="hidden md:flex flex-col leading-none text-start">
           <span className="text-[0.72rem] font-semibold text-ink truncate max-w-[80px]">{user.name.split(" ")[0]}</span>
           <span className="text-[0.6rem] text-muted-foreground">Lv.{user.level}</span>
@@ -63,18 +80,17 @@ export function UserMenu() {
           {/* User info */}
           <div className="px-4 py-3.5 border-b border-border/50">
             <div className="flex items-center gap-3">
-              <span className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0" style={{ background: "var(--gradient-gold)" }}>
-                {initials}
-              </span>
+              <Avatar src={user.avatar_url} initials={initials} size={10} />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-ink truncate">{user.name}</p>
                 <p className="text-[0.67rem] text-muted-foreground truncate">{user.email}</p>
                 {isOwner && (
-                  <span className="inline-block mt-0.5 text-[0.58rem] uppercase tracking-wide text-white px-1.5 py-px rounded-full" style={{ background: "var(--gradient-gold)" }}>Owner</span>
+                  <span className="inline-flex items-center gap-1 mt-0.5 text-[0.58rem] uppercase tracking-wide text-white px-1.5 py-px rounded-full" style={{ background: "var(--gradient-gold)" }}>
+                    <CrownIcon className="w-2.5 h-2.5" /> Owner
+                  </span>
                 )}
               </div>
             </div>
-            {/* XP bar */}
             <div className="mt-3">
               <div className="flex justify-between text-[0.6rem] text-muted-foreground mb-1">
                 <span>Level {user.level}</span>
@@ -94,7 +110,7 @@ export function UserMenu() {
             {menuItems.map((item) => (
               <button key={item.path} type="button" onClick={() => goTo(item.path)}
                 className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground/80 hover:bg-accent/80 hover:text-foreground transition-colors text-start">
-                <span className="text-base w-5 text-center">{item.icon}</span>
+                <span className="text-[var(--gold-deep)] w-4 flex-shrink-0">{item.icon}</span>
                 {item.label}
               </button>
             ))}
@@ -105,7 +121,7 @@ export function UserMenu() {
                 <div className="h-px bg-border/50 mx-4 my-1" />
                 <button type="button" onClick={() => goTo("/zm-admin")}
                   className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[var(--gold-deep)] hover:bg-accent/80 transition-colors text-start">
-                  <span className="text-base w-5 text-center">⚙️</span>
+                  <CrownIcon className="w-4 h-4 flex-shrink-0" />
                   Admin Dashboard
                 </button>
               </>

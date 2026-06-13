@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
+import { verifyToken } from "../middlewares/auth";
 import crypto from "crypto";
 
 const router = Router();
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "zm_admin_2026";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "heroxhero92";
 
 async function requireAdmin(
   req: import("express").Request,
@@ -16,16 +17,21 @@ async function requireAdmin(
     return res.status(401).json({ error: "unauthorized" });
   }
   const token = auth.slice(7);
+
+  /* Option 1: valid user JWT with owner role (auto-access for owner) */
+  const userPayload = verifyToken(token);
+  if (userPayload?.role === "owner") return next();
+
+  /* Option 2: valid admin session token */
   try {
     const { rows } = await pool.query(
       "SELECT id FROM admin_sessions WHERE token = $1 AND expires_at > NOW()",
       [token],
     );
-    if (rows.length === 0) return res.status(401).json({ error: "unauthorized" });
-    return next();
-  } catch {
-    return res.status(500).json({ error: "server_error" });
-  }
+    if (rows.length > 0) return next();
+  } catch {}
+
+  return res.status(401).json({ error: "unauthorized" });
 }
 
 /** POST /api/admin/login */
@@ -52,7 +58,8 @@ router.post("/admin/login", async (req, res) => {
 /** DELETE /api/admin/logout */
 router.delete("/admin/logout", requireAdmin, async (req, res) => {
   const token = req.headers.authorization!.slice(7);
-  await pool.query("DELETE FROM admin_sessions WHERE token = $1", [token]);
+  /* Only delete if it's an admin session token, not a user JWT */
+  await pool.query("DELETE FROM admin_sessions WHERE token = $1", [token]).catch(() => {});
   return res.json({ ok: true });
 });
 
@@ -164,14 +171,14 @@ router.post("/admin/users/:id/set-premium", requireAdmin, async (req, res) => {
   try {
     if (plan === "none") {
       await pool.query("UPDATE users SET premium_plan = NULL, premium_expires_at = NULL WHERE id = $1", [userId]);
+    } else if (plan === "lifetime") {
+      await pool.query("UPDATE users SET premium_plan = $1, premium_expires_at = NULL WHERE id = $2", [plan, userId]);
     } else {
-      const expires = plan === "lifetime" ? null
-        : plan === "yearly" ? "NOW() + INTERVAL '1 year'"
-        : "NOW() + INTERVAL '1 month'";
-      const q = expires
-        ? `UPDATE users SET premium_plan = $1, premium_expires_at = ${expires} WHERE id = $2`
-        : "UPDATE users SET premium_plan = $1, premium_expires_at = NULL WHERE id = $2";
-      await pool.query(q, [plan, userId]);
+      const interval = plan === "yearly" ? "1 year" : "1 month";
+      await pool.query(
+        `UPDATE users SET premium_plan = $1, premium_expires_at = NOW() + INTERVAL '${interval}' WHERE id = $2`,
+        [plan, userId],
+      );
     }
     return res.json({ ok: true });
   } catch (err) {

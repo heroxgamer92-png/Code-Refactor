@@ -3,8 +3,11 @@ import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useAuth, getToken } from "@/lib/auth/AuthContext";
-import { ECGLine, HeartIcon } from "@/components/MedicalDecor";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
+import {
+  AIAssistantIcon, FlashcardIcon, FocusIcon, ForumIcon,
+  StudyFlowIcon, PlannerIcon, StudyTwinIcon, ExamPanicIcon,
+} from "@/components/ToolIcons";
 
 interface DashboardStats {
   decks: number;
@@ -21,23 +24,32 @@ interface DashboardStats {
 
 interface Achievement { badge_id: string; achieved_at: string; }
 
-const BADGE_ICONS: Record<string, string> = {
-  first_login: "🎯", streak_3: "🔥", streak_7: "⚡", cards_10: "🗂",
-  cards_50: "📚", forum_post: "💬", ai_chat: "🤖", level_5: "⭐",
-};
 const BADGE_LABELS: Record<string, string> = {
   first_login: "First Login", streak_3: "3-Day Streak", streak_7: "7-Day Streak",
   cards_10: "10 Flashcards", cards_50: "50 Flashcards", forum_post: "Community Member",
   ai_chat: "AI User", level_5: "Level 5",
 };
 
+const BADGE_ICONS: Record<string, React.ReactNode> = {
+  first_login: <FocusIcon className="w-5 h-5" />,
+  streak_3: <span className="text-xl">🔥</span>,
+  streak_7: <span className="text-xl">⚡</span>,
+  cards_10: <FlashcardIcon className="w-5 h-5" />,
+  cards_50: <FlashcardIcon className="w-5 h-5" />,
+  forum_post: <ForumIcon className="w-5 h-5" />,
+  ai_chat: <AIAssistantIcon className="w-5 h-5" />,
+  level_5: <span className="text-xl">⭐</span>,
+};
+
 const QUICK_TOOLS = [
-  { icon: "🤖", label: "AI Assistant", desc: "Ask any medical question", href: "/ai-assistant", color: "var(--gold)" },
-  { icon: "🗂", label: "Flashcards", desc: "Review your cards", href: "/flashcards", color: "#6366f1" },
-  { icon: "🛠", label: "AI Tools", desc: "Generate questions", href: "/tools", color: "#0ea5e9" },
-  { icon: "🕐", label: "Focus Mode", desc: "Pomodoro timer", href: "/focus", color: "#10b981" },
-  { icon: "💬", label: "Community", desc: "Ask & discuss", href: "/forum", color: "#f59e0b" },
-  { icon: "📖", label: "NotebookLM Guide", desc: "Start reading", href: "/notebooklm-guide", color: "#ec4899" },
+  { icon: <AIAssistantIcon className="w-7 h-7" />, label: "AI Assistant", desc: "Ask any question", href: "/ai-assistant", color: "var(--gold)" },
+  { icon: <FlashcardIcon className="w-7 h-7" />, label: "Flashcards", desc: "Review your cards", href: "/flashcards", color: "#6366f1" },
+  { icon: <StudyFlowIcon className="w-7 h-7" />, label: "AI Study Flow", desc: "Personalized study", href: "/study-flow", color: "#d97706" },
+  { icon: <PlannerIcon className="w-7 h-7" />, label: "Smart Planner", desc: "AI scheduling", href: "/study-planner", color: "#0ea5e9" },
+  { icon: <StudyTwinIcon className="w-7 h-7" />, label: "Study Twin", desc: "AI debate partner", href: "/study-twin", color: "#8b5cf6" },
+  { icon: <ExamPanicIcon className="w-7 h-7" />, label: "Exam Panic", desc: "Last-minute prep", href: "/exam-panic", color: "#ef4444" },
+  { icon: <FocusIcon className="w-7 h-7" />, label: "Focus Mode", desc: "Pomodoro timer", href: "/focus", color: "#10b981" },
+  { icon: <ForumIcon className="w-7 h-7" />, label: "Community", desc: "Ask & discuss", href: "/forum", color: "#f59e0b" },
 ];
 
 export function DashboardPage() {
@@ -52,7 +64,7 @@ export function DashboardPage() {
       try {
         const r = await fetch("/api/user/dashboard", { headers: { Authorization: `Bearer ${getToken()}` } });
         if (r.ok) {
-          const d = await r.json();
+          const d = await r.json() as { stats: DashboardStats; achievements: Achievement[] };
           setStats(d.stats);
           setAchievements(d.achievements);
         } else setError("Failed to load dashboard");
@@ -65,17 +77,17 @@ export function DashboardPage() {
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       <GoldBackdrop />
       <SiteHeader />
 
-      <main className="max-w-7xl mx-auto px-5 lg:px-10 py-10 lg:py-14">
+      <main className="max-w-7xl mx-auto px-4 sm:px-5 lg:px-10 py-10 lg:py-14">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-[var(--gold-deep)] font-semibold mb-2">{greeting}</p>
             <h1 className="text-3xl md:text-4xl font-bold text-ink">
-              Dr. {user?.name?.split(" ")[0]} 👋
+              Welcome back, {user?.name?.split(" ")[0]}
             </h1>
             {isOwner && (
               <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white" style={{ background: "var(--gradient-gold)" }}>
@@ -85,7 +97,8 @@ export function DashboardPage() {
           </div>
           {isOwner && (
             <Link href="/zm-admin" className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--gold-soft)]/60 text-[var(--gold-deep)] hover:bg-accent text-sm font-medium transition-colors">
-              ⚙️ Admin Dashboard
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-4 h-4"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" strokeLinecap="round" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+              Admin Dashboard
             </Link>
           )}
         </div>
@@ -128,19 +141,18 @@ export function DashboardPage() {
                   )}
                 </div>
               </div>
-              <ECGLine className="absolute bottom-2 right-0 w-48 h-5 text-[var(--gold)] opacity-20" />
             </div>
 
             {/* Stats grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
               {[
-                { icon: "🗂", label: "Flashcard Decks", value: stats.decks, sub: "created" },
-                { icon: "📅", label: "Cards Due Today", value: stats.dueCards, sub: "need review", urgent: stats.dueCards > 0 },
-                { icon: "⏱", label: "Study Minutes", value: stats.totalStudyMinutes, sub: "total" },
-                { icon: "💬", label: "Forum Posts", value: stats.posts, sub: "contributed" },
+                { icon: <FlashcardIcon className="w-5 h-5 text-[var(--gold-deep)]" />, label: "Flashcard Decks", value: stats.decks, sub: "created" },
+                { icon: <span className="text-xl">📅</span>, label: "Cards Due Today", value: stats.dueCards, sub: "need review", urgent: stats.dueCards > 0 },
+                { icon: <FocusIcon className="w-5 h-5 text-emerald-500" />, label: "Study Minutes", value: stats.totalStudyMinutes, sub: "total" },
+                { icon: <ForumIcon className="w-5 h-5 text-amber-500" />, label: "Forum Posts", value: stats.posts, sub: "contributed" },
               ].map((s) => (
                 <div key={s.label} className={`rounded-2xl border bg-card p-5 shadow-sm ${s.urgent ? "border-orange-300 dark:border-orange-700" : "border-border/60"}`}>
-                  <div className="text-2xl mb-2">{s.icon}</div>
+                  <div className="mb-2">{s.icon}</div>
                   <p className="text-3xl font-bold gold-text mb-0.5">{s.value}</p>
                   <p className="text-xs font-medium text-ink">{s.label}</p>
                   <p className="text-[0.65rem] text-muted-foreground">{s.sub}</p>
@@ -151,13 +163,13 @@ export function DashboardPage() {
             {/* Quick tools */}
             <div className="mb-8">
               <h2 className="text-lg font-bold text-ink mb-4">Quick Access</h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
                 {QUICK_TOOLS.map((tool) => (
                   <Link key={tool.href} href={tool.href}
                     className="group rounded-2xl border border-border/60 bg-card p-4 hover:shadow-md hover:-translate-y-0.5 transition-all text-center">
-                    <div className="text-3xl mb-2">{tool.icon}</div>
-                    <p className="text-xs font-semibold text-ink group-hover:text-[var(--gold-deep)] transition-colors">{tool.label}</p>
-                    <p className="text-[0.62rem] text-muted-foreground mt-0.5 hidden sm:block">{tool.desc}</p>
+                    <div className="flex justify-center mb-2" style={{ color: tool.color }}>{tool.icon}</div>
+                    <p className="text-xs font-semibold text-ink group-hover:text-[var(--gold-deep)] transition-colors leading-tight">{tool.label}</p>
+                    <p className="text-[0.6rem] text-muted-foreground mt-0.5 hidden sm:block leading-tight">{tool.desc}</p>
                   </Link>
                 ))}
               </div>
@@ -170,7 +182,7 @@ export function DashboardPage() {
                 <div className="flex flex-wrap gap-3">
                   {achievements.map((a) => (
                     <div key={a.badge_id} className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border border-[var(--gold-soft)]/50 bg-card" style={{ background: "color-mix(in oklab,var(--gold) 5%,white)" }}>
-                      <span className="text-xl">{BADGE_ICONS[a.badge_id] ?? "🏅"}</span>
+                      <span className="text-[var(--gold-deep)]">{BADGE_ICONS[a.badge_id] ?? "🏅"}</span>
                       <div>
                         <p className="text-xs font-semibold text-ink">{BADGE_LABELS[a.badge_id] ?? a.badge_id}</p>
                         <p className="text-[0.6rem] text-muted-foreground">{new Date(a.achieved_at).toLocaleDateString()}</p>
@@ -184,9 +196,11 @@ export function DashboardPage() {
             {/* Empty state for new users */}
             {stats.decks === 0 && stats.posts === 0 && (
               <div className="rounded-3xl border border-dashed border-[var(--gold-soft)] bg-card/50 p-10 text-center mt-8">
-                <div className="text-4xl mb-4">🚀</div>
+                <div className="flex justify-center mb-4">
+                  <StudyFlowIcon className="w-12 h-12 text-[var(--gold)]" />
+                </div>
                 <h3 className="text-xl font-bold text-ink mb-2">Start your learning journey</h3>
-                <p className="text-muted-foreground mb-6 max-w-sm mx-auto">Create your first flashcard deck, chat with the AI assistant, or read a guide to get started.</p>
+                <p className="text-muted-foreground mb-6 max-w-sm mx-auto">Create your first flashcard deck, chat with the AI assistant, or explore your AI tools to get started.</p>
                 <div className="flex flex-wrap justify-center gap-3">
                   <Link href="/flashcards" className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold" style={{ background: "var(--gradient-gold)" }}>
                     Create Flashcards

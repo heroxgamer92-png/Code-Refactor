@@ -9,7 +9,7 @@ router.get("/user/dashboard", requireAuth, async (req, res) => {
   try {
     const uid = req.user!.userId;
     const [userRow, decks, dueCards, posts, sessions, achievements] = await Promise.all([
-      pool.query("SELECT id,name,email,role,xp,level,streak,bio,avatar_url,created_at,last_login FROM users WHERE id=$1", [uid]),
+      pool.query("SELECT id,name,email,role,xp,level,streak,bio,avatar_url,created_at,last_login,premium_plan,premium_expires_at FROM users WHERE id=$1", [uid]),
       pool.query("SELECT COUNT(*) AS count FROM flashcard_decks WHERE user_id=$1", [uid]),
       pool.query("SELECT COUNT(*) AS count FROM flashcards WHERE user_id=$1 AND next_review <= CURRENT_DATE", [uid]),
       pool.query("SELECT COUNT(*) AS count FROM forum_posts WHERE user_id=$1", [uid]),
@@ -64,6 +64,38 @@ router.put("/user/profile", requireAuth, async (req, res) => {
     params,
   );
   return res.json(rows[0]);
+});
+
+/** POST /api/user/avatar */
+router.post("/user/avatar", requireAuth, async (req, res) => {
+  const { avatar } = req.body ?? {};
+  if (!avatar || typeof avatar !== "string") {
+    return res.status(400).json({ error: "avatar_required" });
+  }
+  if (!avatar.startsWith("data:image/") || !avatar.includes(";base64,")) {
+    return res.status(400).json({ error: "invalid_format — must be a data URL" });
+  }
+  if (avatar.length > 320_000) {
+    return res.status(400).json({ error: "image_too_large — max ~200KB after compression" });
+  }
+  try {
+    await pool.query("UPDATE users SET avatar_url = $1 WHERE id = $2", [avatar, req.user!.userId]);
+    return res.json({ ok: true, avatar_url: avatar });
+  } catch (err) {
+    req.log.error({ err }, "Avatar upload error");
+    return res.status(500).json({ error: "server_error" });
+  }
+});
+
+/** DELETE /api/user/avatar */
+router.delete("/user/avatar", requireAuth, async (req, res) => {
+  try {
+    await pool.query("UPDATE users SET avatar_url = NULL WHERE id = $1", [req.user!.userId]);
+    return res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "Avatar delete error");
+    return res.status(500).json({ error: "server_error" });
+  }
 });
 
 /** POST /api/user/study-session — log a study session */

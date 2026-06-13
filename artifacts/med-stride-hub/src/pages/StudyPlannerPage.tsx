@@ -2,14 +2,15 @@ import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
+import { PlannerIcon, FocusIcon, FlashcardIcon } from "@/components/ToolIcons";
 
 const FEATURES = [
-  { icon: "🗓️", title: "AI-Generated Schedule", desc: "Input your exam dates and subjects — AI builds a complete revision timetable automatically." },
-  { icon: "⚡", title: "Energy-Aware Planning", desc: "Schedules study sessions based on your productive hours and energy patterns." },
-  { icon: "🎯", title: "Priority Weighting", desc: "Harder or higher-credit subjects automatically get more dedicated study time." },
-  { icon: "🔔", title: "Smart Reminders", desc: "Timely nudges for upcoming sessions, revision deadlines, and streak maintenance." },
-  { icon: "📈", title: "Progress Adjustment", desc: "Plan adapts dynamically if you fall behind or surge ahead of schedule." },
-  { icon: "🔄", title: "Sync with Flashcards", desc: "Due flashcard reviews automatically slot into your daily study plan." },
+  { icon: <PlannerIcon className="w-6 h-6" />, title: "AI-Generated Schedule", desc: "Input your exam dates and subjects — AI builds a complete revision timetable automatically." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8Z" /></svg>, title: "Energy-Aware Planning", desc: "Schedules study sessions based on your productive hours and energy patterns." },
+  { icon: <FocusIcon className="w-6 h-6" />, title: "Priority Weighting", desc: "Harder or higher-credit subjects automatically get more dedicated study time." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" /></svg>, title: "Smart Reminders", desc: "Timely nudges for upcoming sessions, revision deadlines, and streak maintenance." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>, title: "Progress Adjustment", desc: "Plan adapts dynamically if you fall behind or surge ahead of schedule." },
+  { icon: <FlashcardIcon className="w-6 h-6" />, title: "Sync with Flashcards", desc: "Due flashcard reviews automatically slot into your daily study plan." },
 ];
 
 export function StudyPlannerPage() {
@@ -26,7 +27,11 @@ export function StudyPlannerPage() {
         </div>
 
         <div className="text-center mb-16">
-          <div className="text-6xl mb-5">📅</div>
+          <div className="flex justify-center mb-5">
+            <div className="w-20 h-20 rounded-3xl flex items-center justify-center bg-sky-100 dark:bg-sky-950/30">
+              <PlannerIcon className="w-10 h-10 text-sky-500" />
+            </div>
+          </div>
           <h1 className="text-4xl md:text-5xl font-bold text-ink mb-4 leading-tight">
             Smart Study{" "}
             <span className="font-display italic" style={{ background: "var(--gradient-gold)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>

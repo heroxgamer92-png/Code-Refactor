@@ -39,11 +39,70 @@ function CheckIcon() {
   );
 }
 
+/* ── Checkout placeholder modal ────────────────────────── */
+function CheckoutModal({ plan, onClose }: { plan: "monthly" | "yearly"; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-md rounded-3xl border border-[var(--gold-soft)]/60 bg-card shadow-2xl overflow-hidden z-10">
+        <div className="h-1.5" style={{ background: "var(--gradient-gold)" }} />
+        <div className="p-8 text-center">
+          {/* Icon */}
+          <div className="w-16 h-16 rounded-2xl mx-auto mb-5 flex items-center justify-center"
+            style={{ background: "color-mix(in oklab, var(--gold) 12%, var(--beige))" }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-[var(--gold-deep)]">
+              <rect x="1" y="4" width="22" height="16" rx="2" />
+              <path d="M1 10h22" />
+            </svg>
+          </div>
+
+          <h2 className="text-xl font-bold text-ink mb-2">
+            {plan === "monthly" ? "Monthly Premium — $3/mo" : "Yearly Premium — $30/yr"}
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
+            Payment integration is coming very soon. We're finalizing our secure checkout with Stripe and Paymob to support global payments.
+          </p>
+
+          <div className="rounded-2xl border border-border/50 bg-muted/30 p-4 mb-6 text-start">
+            <p className="text-xs font-semibold text-ink mb-2 uppercase tracking-wider">What's included</p>
+            <ul className="space-y-1.5">
+              {(plan === "monthly" ? MONTHLY_FEATURES : YEARLY_FEATURES).slice(0, 4).map((f) => (
+                <li key={f} className="flex items-center gap-2 text-xs text-foreground/75">
+                  <span className="text-[var(--gold-deep)]"><CheckIcon /></span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 p-3.5 mb-6">
+            <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
+              🔔 Get notified when payments go live — join the waitlist below.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <Link href="/signup"
+              className="block w-full py-3 rounded-2xl text-white text-sm font-semibold text-center transition-all hover:scale-[1.02]"
+              style={{ background: "var(--gradient-gold)" }}>
+              Create free account now →
+            </Link>
+            <button onClick={onClose}
+              className="block w-full py-3 rounded-2xl border border-border/60 text-sm font-medium text-foreground/80 hover:bg-accent transition-colors">
+              Maybe later
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function PriceCard({
-  title, price, originalPrice, period, desc, features, cta, ctaHref, highlight, badge,
+  title, price, originalPrice, period, desc, features, cta, ctaHref, onSubscribe, highlight, badge,
 }: {
   title: string; price: string; originalPrice?: string; period: string; desc: string;
-  features: string[]; cta: string; ctaHref: string; highlight?: boolean; badge?: string;
+  features: string[]; cta: string; ctaHref?: string; onSubscribe?: () => void; highlight?: boolean; badge?: string;
 }) {
   return (
     <div className={`relative rounded-3xl flex flex-col h-full transition-all duration-300 ${
@@ -89,15 +148,23 @@ function PriceCard({
           ))}
         </ul>
 
-        <Link href={ctaHref}
-          className={`block w-full py-3.5 rounded-2xl text-sm font-semibold text-center transition-all hover:scale-[1.02] ${
-            highlight
-              ? "text-white premium-shadow"
-              : "text-foreground border border-border/60 hover:bg-accent"
-          }`}
-          style={highlight ? { background: "var(--gradient-gold)" } : {}}>
-          {cta}
-        </Link>
+        {onSubscribe ? (
+          <button onClick={onSubscribe}
+            className={`w-full py-3.5 rounded-2xl text-sm font-semibold text-center transition-all hover:scale-[1.02] ${
+              highlight ? "text-white premium-shadow" : "text-foreground border border-border/60 hover:bg-accent"
+            }`}
+            style={highlight ? { background: "var(--gradient-gold)" } : {}}>
+            {cta}
+          </button>
+        ) : (
+          <Link href={ctaHref ?? "/signup"}
+            className={`block w-full py-3.5 rounded-2xl text-sm font-semibold text-center transition-all hover:scale-[1.02] ${
+              highlight ? "text-white premium-shadow" : "text-foreground border border-border/60 hover:bg-accent"
+            }`}
+            style={highlight ? { background: "var(--gradient-gold)" } : {}}>
+            {cta}
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -162,6 +229,7 @@ function FAQ() {
     { q: "Do discount codes work on yearly plans?", a: "No — discount codes are valid for the Monthly Premium plan only. They cannot be applied to the Yearly plan." },
     { q: "What's the difference between free and premium?", a: "Free gives you access to core tools like flashcards, AI chat, and the forum. Premium unlocks all four AI tools (Study Flow, Smart Planner, Study Twin, Exam Panic Mode) plus advanced analytics." },
     { q: "Is my data safe?", a: "Absolutely. We never sell your data. Everything is encrypted and stored securely. You can delete your account and all associated data at any time." },
+    { q: "When will payments launch?", a: "We're finalizing our payment integration with Stripe and Paymob to support global students. You'll be notified as soon as checkout goes live." },
   ];
 
   const [open, setOpen] = useState<number | null>(null);
@@ -189,11 +257,16 @@ function FAQ() {
 }
 
 export function PremiumPage() {
+  const [checkoutPlan, setCheckoutPlan] = useState<"monthly" | "yearly" | null>(null);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       <GoldBackdrop />
       <SiteHeader />
-      <main className="max-w-6xl mx-auto px-6 lg:px-10 py-20">
+
+      {checkoutPlan && <CheckoutModal plan={checkoutPlan} onClose={() => setCheckoutPlan(null)} />}
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-20">
         {/* Header */}
         <div className="text-center mb-16">
           <p className="text-xs uppercase tracking-[0.32em] text-[var(--gold-deep)] font-semibold mb-3">Pricing</p>
@@ -206,6 +279,14 @@ export function PremiumPage() {
           <p className="text-foreground/60 max-w-lg mx-auto">
             Start free and upgrade when you're ready. No hidden fees, no long-term commitment required.
           </p>
+
+          {/* Payment coming soon banner */}
+          <div className="inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-full border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 text-xs font-semibold">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+              <rect x="1" y="4" width="22" height="16" rx="2" /><path d="M1 10h22" />
+            </svg>
+            Payment integration coming soon — get notified at launch
+          </div>
         </div>
 
         {/* Pricing grid */}
@@ -227,7 +308,7 @@ export function PremiumPage() {
             desc="Full access to all AI tools, billed monthly."
             features={MONTHLY_FEATURES}
             cta="Get Monthly Premium"
-            ctaHref="/signup"
+            onSubscribe={() => setCheckoutPlan("monthly")}
             highlight
             badge="50% Launch Discount"
           />
@@ -239,7 +320,7 @@ export function PremiumPage() {
             desc="The best value. Full access, billed annually."
             features={YEARLY_FEATURES}
             cta="Get Yearly Premium"
-            ctaHref="/signup"
+            onSubscribe={() => setCheckoutPlan("yearly")}
           />
         </div>
 

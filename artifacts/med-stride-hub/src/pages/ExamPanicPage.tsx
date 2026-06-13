@@ -2,14 +2,15 @@ import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
+import { ExamPanicIcon, AIAssistantIcon, FocusIcon } from "@/components/ToolIcons";
 
 const FEATURES = [
-  { icon: "⚡", title: "60-Second Summary", desc: "Drop any topic and get a rapid high-yield summary in under a minute. No fluff — only what you need to pass." },
-  { icon: "🏆", title: "High-Yield Focus", desc: "AI identifies and surfaces the most commonly tested concepts in your topic automatically." },
-  { icon: "🧠", title: "Mnemonics on Demand", desc: "Memorable acronyms and mnemonics generated for complex drug lists, classifications, and criteria." },
-  { icon: "⚠️", title: "Common Pitfalls", desc: "The mistakes most students make — flagged clearly so you don't fall into the same traps." },
-  { icon: "📐", title: "Formula Sheets", desc: "Engineering students get instant formula breakdowns with units, derivations, and common applications." },
-  { icon: "🎯", title: "Exam Strategy Tips", desc: "Time management, guessing strategies, and topic prioritization advice tailored to your exam type." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8Z" /></svg>, title: "60-Second Summary", desc: "Drop any topic and get a rapid high-yield summary in under a minute. No fluff — only what you need to pass." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>, title: "High-Yield Focus", desc: "AI identifies and surfaces the most commonly tested concepts in your topic automatically." },
+  { icon: <AIAssistantIcon className="w-6 h-6" />, title: "Mnemonics on Demand", desc: "Memorable acronyms and mnemonics generated for complex drug lists, classifications, and criteria." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>, title: "Common Pitfalls", desc: "The mistakes most students make — flagged clearly so you don't fall into the same traps." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" /></svg>, title: "Formula Sheets", desc: "Engineering students get instant formula breakdowns with units, derivations, and common applications." },
+  { icon: <FocusIcon className="w-6 h-6" />, title: "Exam Strategy Tips", desc: "Time management, guessing strategies, and topic prioritization advice tailored to your exam type." },
 ];
 
 function MockPanicOutput() {
@@ -64,7 +65,11 @@ export function ExamPanicPage() {
         </div>
 
         <div className="text-center mb-16">
-          <div className="text-6xl mb-5">⚡</div>
+          <div className="flex justify-center mb-5">
+            <div className="w-20 h-20 rounded-3xl flex items-center justify-center bg-rose-100 dark:bg-rose-950/30">
+              <ExamPanicIcon className="w-10 h-10 text-rose-500" />
+            </div>
+          </div>
           <h1 className="text-4xl md:text-5xl font-bold text-ink mb-4 leading-tight">
             Exam Panic{" "}
             <span className="font-display italic" style={{ background: "var(--gradient-gold)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>

@@ -15,6 +15,7 @@ import { NotFound } from "@/pages/NotFound";
 import { LoginPage } from "@/pages/LoginPage";
 import { SignupPage } from "@/pages/SignupPage";
 import { DashboardPage } from "@/pages/DashboardPage";
+import { ProfilePage } from "@/pages/ProfilePage";
 import { AIAssistantPage } from "@/pages/AIAssistantPage";
 import { FlashcardsPage } from "@/pages/FlashcardsPage";
 import { FocusModePage } from "@/pages/FocusModePage";
@@ -72,6 +73,7 @@ function Router() {
 
         {/* Protected platform routes */}
         <Route path="/dashboard"><ProtectedRoute component={DashboardPage} /></Route>
+        <Route path="/profile"><ProtectedRoute component={ProfilePage} /></Route>
         <Route path="/ai-assistant"><ProtectedRoute component={AIAssistantPage} /></Route>
         <Route path="/flashcards"><ProtectedRoute component={FlashcardsPage} /></Route>
         <Route path="/focus"><ProtectedRoute component={FocusModePage} /></Route>

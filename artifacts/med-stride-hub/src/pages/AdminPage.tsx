@@ -443,12 +443,37 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
   );
 }
 
+/* Decode main user JWT to check owner role (no secret needed — just inspecting payload) */
+function getOwnerMainToken(): string | null {
+  try {
+    const mainToken = localStorage.getItem("zm_auth_token");
+    if (!mainToken) return null;
+    const parts = mainToken.split(".");
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(atob(parts[1]!)) as { role?: string; exp?: number };
+    if (payload.role === "owner" && payload.exp && payload.exp * 1000 > Date.now()) {
+      return mainToken; // Valid owner JWT — auto-login
+    }
+    return null;
+  } catch { return null; }
+}
+
 export function AdminPage() {
   const [token, setToken] = useState<string | null>(() => {
+    // Owner auto-login: check main JWT first
+    const ownerToken = getOwnerMainToken();
+    if (ownerToken) return ownerToken;
+    // Fall back to stored admin session token
     try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
   });
+  const [isOwnerMode] = useState(() => Boolean(getOwnerMainToken()));
+
   function handleLogin(t: string) { setToken(t); }
-  function handleLogout() { try { localStorage.removeItem(TOKEN_KEY); } catch {} setToken(null); }
+  function handleLogout() {
+    // Only clear admin session token when in normal mode; never touch main JWT
+    if (!isOwnerMode) { try { localStorage.removeItem(TOKEN_KEY); } catch {} }
+    setToken(null);
+  }
   if (!token) return <LoginScreen onLogin={handleLogin} />;
   return <Dashboard token={token} onLogout={handleLogout} />;
 }

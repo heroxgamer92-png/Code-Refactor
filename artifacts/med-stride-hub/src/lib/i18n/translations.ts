@@ -4,8 +4,8 @@ export const translations = {
   en: {
     locale: "en",
     dir: "ltr",
-    siteName: "zIAd's MED",
-    tagline: "Premium Medical Learning",
+    siteName: "Easy A⁺",
+    tagline: "AI Study Platform",
 
     nav: {
       home: "Home",

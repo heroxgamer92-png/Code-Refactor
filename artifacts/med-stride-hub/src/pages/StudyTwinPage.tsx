@@ -2,14 +2,15 @@ import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
+import { StudyTwinIcon, ForumIcon, FocusIcon } from "@/components/ToolIcons";
 
 const FEATURES = [
-  { icon: "💬", title: "Socratic Dialogue", desc: "Your Twin asks you questions, challenges your answers, and helps you think deeper — not just memorize." },
-  { icon: "🔬", title: "Clinical Case Roleplay", desc: "For medical students: present symptoms, order investigations, and receive feedback on your diagnostic reasoning." },
-  { icon: "⚙️", title: "Engineering Problem Solving", desc: "Walk through calculations, derive formulas, and debug design problems with guided AI assistance." },
-  { icon: "📋", title: "Oral Exam Simulation", desc: "Practice viva voce and oral exams with realistic AI-driven questioning." },
-  { icon: "🔥", title: "Weak Spot Targeting", desc: "Twin remembers which concepts you struggle with and proactively revisits them." },
-  { icon: "🌍", title: "Bilingual Support", desc: "Study in English or Arabic — your Twin adapts to your preferred language seamlessly." },
+  { icon: <ForumIcon className="w-6 h-6" />, title: "Socratic Dialogue", desc: "Your Twin asks you questions, challenges your answers, and helps you think deeper — not just memorize." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><circle cx="9" cy="9" r="6" /><path d="M15 15l6 6M9 3v6M6 6h6" /></svg>, title: "Clinical Case Roleplay", desc: "For medical students: present symptoms, order investigations, and receive feedback on your diagnostic reasoning." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>, title: "Engineering Problem Solving", desc: "Walk through calculations, derive formulas, and debug design problems with guided AI assistance." },
+  { icon: <StudyTwinIcon className="w-6 h-6" />, title: "Oral Exam Simulation", desc: "Practice viva voce and oral exams with realistic AI-driven questioning." },
+  { icon: <FocusIcon className="w-6 h-6" />, title: "Weak Spot Targeting", desc: "Twin remembers which concepts you struggle with and proactively revisits them." },
+  { icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>, title: "Bilingual Support", desc: "Study in English or Arabic — your Twin adapts to your preferred language seamlessly." },
 ];
 
 function MockConversation() {
@@ -60,7 +61,11 @@ export function StudyTwinPage() {
         </div>
 
         <div className="text-center mb-16">
-          <div className="text-6xl mb-5">👥</div>
+          <div className="flex justify-center mb-5">
+            <div className="w-20 h-20 rounded-3xl flex items-center justify-center bg-violet-100 dark:bg-violet-950/30">
+              <StudyTwinIcon className="w-10 h-10 text-violet-500" />
+            </div>
+          </div>
           <h1 className="text-4xl md:text-5xl font-bold text-ink mb-4 leading-tight">
             Study{" "}
             <span className="font-display italic" style={{ background: "var(--gradient-gold)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>

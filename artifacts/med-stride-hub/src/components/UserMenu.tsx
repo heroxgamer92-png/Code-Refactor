@@ -25,11 +25,12 @@ export function UserMenu() {
 
   const menuItems = [
     { icon: "⬡", label: "Dashboard", path: "/dashboard" },
-    { icon: "🗂", label: "My Flashcards", path: "/flashcards" },
-    { icon: "🤖", label: "AI Assistant", path: "/ai-assistant" },
-    { icon: "🕐", label: "Focus Mode", path: "/focus" },
+    { icon: "🧠", label: "AI Study Flow", path: "/study-flow" },
+    { icon: "📅", label: "Smart Planner", path: "/study-planner" },
+    { icon: "👥", label: "Study Twin", path: "/study-twin" },
+    { icon: "⚡", label: "Exam Panic Mode", path: "/exam-panic" },
+    { icon: "🗂", label: "Flashcards", path: "/flashcards" },
     { icon: "💬", label: "Community", path: "/forum" },
-    { icon: "🛠", label: "AI Tools", path: "/tools" },
   ];
 
   return (

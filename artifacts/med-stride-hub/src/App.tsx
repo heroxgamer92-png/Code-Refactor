@@ -6,7 +6,6 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { WelcomePopup } from "@/components/WelcomePopup";
 import { usePageTracking } from "@/lib/analytics";
 import { HomePage } from "@/pages/HomePage";
-import { NotebookLMPage } from "@/pages/NotebookLMPage";
 import { AboutPage } from "@/pages/AboutPage";
 import { ContactPage } from "@/pages/ContactPage";
 import { PrivacyPage } from "@/pages/PrivacyPage";
@@ -21,16 +20,11 @@ import { FlashcardsPage } from "@/pages/FlashcardsPage";
 import { FocusModePage } from "@/pages/FocusModePage";
 import { ForumPage } from "@/pages/ForumPage";
 import { ToolsPage } from "@/pages/ToolsPage";
-
-function applyStoredTheme() {
-  try {
-    const stored = localStorage.getItem("theme");
-    if (stored === "dark") { document.documentElement.classList.add("dark"); }
-    else if (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      document.documentElement.classList.add("dark");
-    }
-  } catch {}
-}
+import { PremiumPage } from "@/pages/PremiumPage";
+import { StudyFlowPage } from "@/pages/StudyFlowPage";
+import { StudyPlannerPage } from "@/pages/StudyPlannerPage";
+import { StudyTwinPage } from "@/pages/StudyTwinPage";
+import { ExamPanicPage } from "@/pages/ExamPanicPage";
 
 interface WelcomeState { show: boolean; isNew: boolean; isOwner: boolean; userName: string; }
 
@@ -38,10 +32,8 @@ function Router() {
   const { user } = useAuth();
   const [welcome, setWelcome] = useState<WelcomeState | null>(null);
 
-  useEffect(() => { applyStoredTheme(); }, []);
   usePageTracking();
 
-  /* Check sessionStorage for pending welcome popup */
   useEffect(() => {
     if (!user) return;
     try {
@@ -69,35 +61,27 @@ function Router() {
       <Switch>
         {/* Public routes */}
         <Route path="/" component={HomePage} />
-        <Route path="/notebooklm-guide" component={NotebookLMPage} />
+        <Route path="/premium" component={PremiumPage} />
         <Route path="/about" component={AboutPage} />
         <Route path="/contact" component={ContactPage} />
         <Route path="/privacy" component={PrivacyPage} />
         <Route path="/terms" component={TermsPage} />
         <Route path="/login" component={LoginPage} />
         <Route path="/signup" component={SignupPage} />
-
-        {/* Public platform pages (can view without account, some features require auth) */}
         <Route path="/forum" component={ForumPage} />
 
-        {/* Protected routes — require login */}
-        <Route path="/dashboard">
-          <ProtectedRoute component={DashboardPage} />
-        </Route>
-        <Route path="/ai-assistant">
-          <ProtectedRoute component={AIAssistantPage} />
-        </Route>
-        <Route path="/flashcards">
-          <ProtectedRoute component={FlashcardsPage} />
-        </Route>
-        <Route path="/focus">
-          <ProtectedRoute component={FocusModePage} />
-        </Route>
-        <Route path="/tools">
-          <ProtectedRoute component={ToolsPage} />
-        </Route>
+        {/* Protected platform routes */}
+        <Route path="/dashboard"><ProtectedRoute component={DashboardPage} /></Route>
+        <Route path="/ai-assistant"><ProtectedRoute component={AIAssistantPage} /></Route>
+        <Route path="/flashcards"><ProtectedRoute component={FlashcardsPage} /></Route>
+        <Route path="/focus"><ProtectedRoute component={FocusModePage} /></Route>
+        <Route path="/tools"><ProtectedRoute component={ToolsPage} /></Route>
+        <Route path="/study-flow"><ProtectedRoute component={StudyFlowPage} /></Route>
+        <Route path="/study-planner"><ProtectedRoute component={StudyPlannerPage} /></Route>
+        <Route path="/study-twin"><ProtectedRoute component={StudyTwinPage} /></Route>
+        <Route path="/exam-panic"><ProtectedRoute component={ExamPanicPage} /></Route>
 
-        {/* Owner-only admin panel */}
+        {/* Hidden admin panel */}
         <Route path="/zm-admin" component={AdminPage} />
 
         <Route component={NotFound} />

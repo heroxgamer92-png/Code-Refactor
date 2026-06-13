@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { HeartIcon, ECGLine } from "@/components/MedicalDecor";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 
 export function LoginPage() {
@@ -43,12 +42,17 @@ export function LoginPage() {
         <div className="w-full max-w-sm">
           {/* Logo */}
           <Link href="/" className="flex items-center justify-center gap-2.5 mb-8">
-            <span className="w-11 h-11 rounded-2xl flex items-center justify-center text-white" style={{ background: "var(--gradient-gold)" }}>
-              <HeartIcon className="w-5 h-5" />
+            <span className="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-lg" style={{ background: "var(--gradient-gold)" }}>
+              A<sup style={{ fontSize: "0.55em", verticalAlign: "super", lineHeight: 0 }}>+</sup>
             </span>
             <div>
-              <div className="font-bold text-ink text-xl">zIAd&apos;s <span className="gold-text font-display italic">MED</span></div>
-              <div className="text-[0.58rem] tracking-[0.25em] text-muted-foreground uppercase">Premium Medical Learning</div>
+              <div className="font-bold text-ink text-xl">
+                Easy{" "}
+                <span className="font-display italic" style={{ background: "var(--gradient-gold)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                  A<sup style={{ fontSize: "0.6em", verticalAlign: "super", lineHeight: 0 }}>+</sup>
+                </span>
+              </div>
+              <div className="text-[0.58rem] tracking-[0.25em] text-muted-foreground uppercase">AI Study Platform</div>
             </div>
           </Link>
 
@@ -91,8 +95,7 @@ export function LoginPage() {
               </button>
             </form>
 
-            <ECGLine className="w-full h-5 text-[var(--gold)] opacity-30 my-6" />
-
+            <div className="my-6 h-px bg-border/40" />
             <p className="text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
               <Link href="/signup" className="text-[var(--gold-deep)] font-medium hover:underline">Create one free</Link>

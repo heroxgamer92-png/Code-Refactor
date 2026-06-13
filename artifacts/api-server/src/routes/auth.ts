@@ -137,4 +137,37 @@ router.post("/auth/logout", requireAuth, (_req, res) => {
   return res.json({ ok: true });
 });
 
+/** POST /api/auth/apply-coupon */
+router.post("/auth/apply-coupon", requireAuth, async (req, res) => {
+  const { code } = req.body ?? {};
+  if (!code || typeof code !== "string") {
+    return res.status(400).json({ error: "code_required" });
+  }
+  const clean = code.trim().toUpperCase();
+  try {
+    const { rows } = await pool.query(
+      "SELECT id, discount_percent, plan, used_by FROM discount_codes WHERE code = $1",
+      [clean],
+    );
+    if (rows.length === 0) return res.status(404).json({ error: "invalid_code" });
+    const coupon = rows[0] as { id: number; discount_percent: number; plan: string; used_by: number | null };
+    if (coupon.used_by !== null) return res.status(409).json({ error: "code_already_used" });
+
+    await pool.query(
+      "UPDATE discount_codes SET used_by = $1, used_at = NOW() WHERE id = $2",
+      [req.user!.userId, coupon.id],
+    );
+
+    return res.json({
+      ok: true,
+      code: clean,
+      discount_percent: coupon.discount_percent,
+      plan: coupon.plan,
+    });
+  } catch (err) {
+    req.log.error({ err }, "Apply coupon error");
+    return res.status(500).json({ error: "server_error" });
+  }
+});
+
 export default router;

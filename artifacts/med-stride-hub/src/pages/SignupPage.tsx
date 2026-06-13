@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { HeartIcon, ECGLine } from "@/components/MedicalDecor";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 
 export function SignupPage() {
@@ -50,25 +49,30 @@ export function SignupPage() {
         <div className="w-full max-w-sm">
           {/* Logo */}
           <Link href="/" className="flex items-center justify-center gap-2.5 mb-8">
-            <span className="w-11 h-11 rounded-2xl flex items-center justify-center text-white" style={{ background: "var(--gradient-gold)" }}>
-              <HeartIcon className="w-5 h-5" />
+            <span className="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-lg" style={{ background: "var(--gradient-gold)" }}>
+              A<sup style={{ fontSize: "0.55em", verticalAlign: "super", lineHeight: 0 }}>+</sup>
             </span>
             <div>
-              <div className="font-bold text-ink text-xl">zIAd&apos;s <span className="gold-text font-display italic">MED</span></div>
-              <div className="text-[0.58rem] tracking-[0.25em] text-muted-foreground uppercase">Premium Medical Learning</div>
+              <div className="font-bold text-ink text-xl">
+                Easy{" "}
+                <span className="font-display italic" style={{ background: "var(--gradient-gold)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                  A<sup style={{ fontSize: "0.6em", verticalAlign: "super", lineHeight: 0 }}>+</sup>
+                </span>
+              </div>
+              <div className="text-[0.58rem] tracking-[0.25em] text-muted-foreground uppercase">AI Study Platform</div>
             </div>
           </Link>
 
           <div className="rounded-3xl border border-border/60 bg-card shadow-xl p-8">
-            <h1 className="text-2xl font-bold text-ink mb-1">Join the platform</h1>
-            <p className="text-sm text-muted-foreground mb-7">Create your free account and start learning smarter</p>
+            <h1 className="text-2xl font-bold text-ink mb-1">Create your account</h1>
+            <p className="text-sm text-muted-foreground mb-7">Free forever · No credit card required</p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground/80 mb-1.5">Full Name</label>
                 <input
                   type="text" value={name} onChange={(e) => setName(e.target.value)}
-                  required autoFocus placeholder="Dr. Your Name"
+                  required autoFocus placeholder="Your name"
                   className="w-full h-11 rounded-xl border border-border/70 bg-background px-4 text-sm focus:outline-none focus:border-[var(--gold-soft)] transition-colors"
                 />
               </div>
@@ -112,13 +116,19 @@ export function SignupPage() {
               </button>
             </form>
 
-            <ECGLine className="w-full h-5 text-[var(--gold)] opacity-30 my-6" />
+            <div className="my-6 h-px bg-border/40" />
 
             <p className="text-center text-sm text-muted-foreground">
               Already have an account?{" "}
               <Link href="/login" className="text-[var(--gold-deep)] font-medium hover:underline">Sign in</Link>
             </p>
           </div>
+
+          <p className="text-center text-xs text-muted-foreground/50 mt-6">
+            By creating an account you agree to our{" "}
+            <Link href="/terms" className="hover:underline">Terms</Link> and{" "}
+            <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
+          </p>
         </div>
       </div>
     </div>

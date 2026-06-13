@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { HeartIcon } from "./MedicalDecor";
 
 interface WelcomePopupProps {
   isOwner: boolean;
@@ -28,8 +27,8 @@ export function WelcomePopup({ isOwner, isNew, userName, onClose }: WelcomePopup
   };
   const newUserMsg = {
     ar: "نورتنا ايها الدكتور الجميل",
-    sub: `Welcome to zIAd's MED, Dr. ${userName}! Your medical journey starts now.`,
-    emoji: "🩺",
+    sub: `Welcome to Easy A⁺, ${userName}! Your academic journey starts now.`,
+    emoji: "🎓",
   };
 
   const msg = isOwner ? ownerMsg : newUserMsg;
@@ -94,11 +93,11 @@ export function WelcomePopup({ isOwner, isNew, userName, onClose }: WelcomePopup
 
         {/* Brand mark */}
         <div className="flex items-center justify-center gap-2">
-          <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white" style={{ background: "var(--gradient-gold)" }}>
-            <HeartIcon className="w-3.5 h-3.5" />
+          <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs" style={{ background: "var(--gradient-gold)" }}>
+            A<sup style={{ fontSize: "0.55em" }}>+</sup>
           </span>
           <span className="text-sm font-bold text-ink">
-            zIAd&apos;s <span style={{ background: "var(--gradient-gold)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>MED</span>
+            Easy <span style={{ background: "var(--gradient-gold)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>A⁺</span>
           </span>
         </div>
 

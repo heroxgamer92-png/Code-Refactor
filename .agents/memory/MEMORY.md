@@ -1,0 +1,2 @@
+- [Easy A+ rebrand](easya-rebrand.md) — platform renamed from "zIAd's MED" to "Easy A⁺"; all pages/components updated; admin route kept at /zm-admin.
+- [Premium & coupons](premium-coupons.md) — discount_codes table + users.premium_plan column added; coupon format EASYA{pct}{6hex}; apply-coupon endpoint in auth.ts; monthly-only.

@@ -96,13 +96,15 @@ function HeroSection() {
             <div className="p-8 md:p-12">
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { icon: "🧠", label: h.cardFlow, sub: h.cardFlowSub },
-                  { icon: "📅", label: h.cardPlanner, sub: h.cardPlannerSub },
-                  { icon: "👥", label: h.cardTwin, sub: h.cardTwinSub },
-                  { icon: "⚡", label: h.cardPanic, sub: h.cardPanicSub },
+                  { icon: ICONS.brain, label: h.cardFlow, sub: h.cardFlowSub },
+                  { icon: ICONS.calendar, label: h.cardPlanner, sub: h.cardPlannerSub },
+                  { icon: ICONS.users, label: h.cardTwin, sub: h.cardTwinSub },
+                  { icon: ICONS.zap, label: h.cardPanic, sub: h.cardPanicSub },
                 ].map((c) => (
-                  <div key={c.label} className="rounded-2xl border border-white/60 bg-white/60 dark:bg-white/5 p-5 text-center shadow-sm">
-                    <div className="text-3xl mb-2">{c.icon}</div>
+                  <div key={c.label} className="rounded-2xl border border-white/60 bg-white/60 dark:bg-white/5 p-5 text-center shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
+                    <div className="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center bg-white/70 dark:bg-white/10 text-[var(--gold-deep)]">
+                      <Icon d={c.icon} className="w-6 h-6" />
+                    </div>
                     <p className="text-sm font-semibold text-ink">{c.label}</p>
                     <p className="text-[0.7rem] text-muted-foreground mt-0.5">{c.sub}</p>
                   </div>

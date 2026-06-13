@@ -55,7 +55,7 @@ export const study = {
         { title: "Sync with Flashcards", desc: "Due flashcard reviews automatically slot into your daily study plan." },
       ],
       focusLabel: "Use the Focus Mode to structure your study sessions now:",
-      openFocus: "⏱ Open Focus Mode (Pomodoro Timer)",
+      openFocus: "Open Focus Mode (Pomodoro Timer)",
     },
 
     studyTwin: {
@@ -97,21 +97,21 @@ export const study = {
       titleAccent: "Mode",
       subtitle:
         "Exam in 2 hours? No problem. Drop any topic and get an instant, AI-generated high-yield summary with mnemonics, pitfalls, and everything you actually need to pass.",
-      mockActive: "⚡ Exam Panic Mode — Active",
+      mockActive: "Exam Panic Mode — Active",
       mockTopic: "Topic: Respiratory Failure",
-      highYieldTitle: "🏆 High-Yield Points",
+      highYieldTitle: "High-Yield Points",
       highYield: [
         "Type 1 (Hypoxic): PaO₂ <60 mmHg, normal/low PaCO₂ — lung failure",
         "Type 2 (Hypercapnic): PaO₂ <60 + PaCO₂ >50 — pump failure",
         "Berlin criteria for ARDS: acute onset, bilateral infiltrates, PF ratio <300",
         "First-line: Treat underlying cause + supplemental O₂ (target SpO₂ 94-98%)",
       ],
-      pitfallsTitle: "⚠️ Common Pitfalls",
+      pitfallsTitle: "Common Pitfalls",
       pitfalls: [
         "Don't give high-flow O₂ to COPD patients (hypoxic drive risk)",
         "Respiratory alkalosis = early sign of hypoxia, not always hyperventilation disorder",
       ],
-      mnemonicTitle: "🧠 Mnemonic",
+      mnemonicTitle: "Mnemonic",
       mnemonicLabel: "ARDS:",
       mnemonicBody: "Acute onset, Radiographic bilateral, Decreased PF, Severe non-cardiac",
       previewNote: "Simulated preview — real AI integration coming in Phase 2",
@@ -188,7 +188,7 @@ export const study = {
         { title: "مزامنة مع البطاقات التعليمية", desc: "مراجعات البطاقات المستحقّة تُدرَج تلقائيًا في خطة مذاكرتك اليومية." },
       ],
       focusLabel: "استخدم وضع التركيز لتنظيم جلسات مذاكرتك الآن:",
-      openFocus: "⏱ افتح وضع التركيز (مؤقّت بومودورو)",
+      openFocus: "افتح وضع التركيز (مؤقّت بومودورو)",
     },
 
     studyTwin: {
@@ -230,21 +230,21 @@ export const study = {
       titleAccent: "للامتحان",
       subtitle:
         "امتحانك بعد ساعتين؟ لا مشكلة. أدخل أي موضوع واحصل فورًا على ملخص عالي القيمة مولّد بالذكاء الاصطناعي مع وسائل تذكّر وأخطاء شائعة وكل ما تحتاجه فعلًا للنجاح.",
-      mockActive: "⚡ وضع الطوارئ للامتحان — نشط",
+      mockActive: "وضع الطوارئ للامتحان — نشط",
       mockTopic: "الموضوع: الفشل التنفسي",
-      highYieldTitle: "🏆 نقاط عالية القيمة",
+      highYieldTitle: "نقاط عالية القيمة",
       highYield: [
         "النوع 1 (نقص الأكسجة): PaO₂ <60 mmHg، مع PaCO₂ طبيعي/منخفض — فشل رئوي",
         "النوع 2 (فرط ثاني أكسيد الكربون): PaO₂ <60 + PaCO₂ >50 — فشل مضخّة",
         "معايير برلين لـ ARDS: بداية حادة، ارتشاحات ثنائية، نسبة PF <300",
         "العلاج الأوّلي: علاج السبب الكامن + أكسجين إضافي (الهدف SpO₂ 94-98%)",
       ],
-      pitfallsTitle: "⚠️ أخطاء شائعة",
+      pitfallsTitle: "أخطاء شائعة",
       pitfalls: [
         "لا تعطِ أكسجينًا عالي التدفّق لمرضى COPD (خطر فقدان الدافع التنفسي للأكسجة)",
         "القلاء التنفسي = علامة مبكرة على نقص الأكسجة، وليس دائمًا اضطراب فرط تهوية",
       ],
-      mnemonicTitle: "🧠 وسيلة تذكّر",
+      mnemonicTitle: "وسيلة تذكّر",
       mnemonicLabel: "ARDS:",
       mnemonicBody: "بداية حادة، ارتشاح ثنائي شعاعيًا، انخفاض نسبة PF، شديد وغير قلبي المنشأ",
       previewNote: "معاينة محاكاة — التكامل الفعلي مع الذكاء الاصطناعي قادم في المرحلة 2",

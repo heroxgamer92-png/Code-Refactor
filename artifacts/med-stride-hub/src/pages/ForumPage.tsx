@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { useAuth, getToken } from "@/lib/auth/AuthContext";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { ThumbUpIcon, ForumIcon, PinIcon } from "@/components/ToolIcons";
 
 type ForumT = ReturnType<typeof useI18n>["t"]["forum"];
 
@@ -56,9 +57,9 @@ function PostCard({ post, onClick }: { post: Post; onClick: () => void }) {
           )}
         </div>
         <div className="flex flex-col items-end gap-2 flex-shrink-0 text-xs text-muted-foreground">
-          <span>👍 {post.upvotes}</span>
-          <span>💬 {post.reply_count}</span>
-          {post.is_pinned && <span>📌</span>}
+          <span className="flex items-center gap-1"><ThumbUpIcon className="w-3.5 h-3.5" /> {post.upvotes}</span>
+          <span className="flex items-center gap-1"><ForumIcon className="w-3.5 h-3.5" /> {post.reply_count}</span>
+          {post.is_pinned && <PinIcon className="w-3.5 h-3.5 text-[var(--gold-deep)]" />}
         </div>
       </div>
     </div>
@@ -111,7 +112,7 @@ function PostDetail({ post, onBack }: { post: Post; onBack: () => void }) {
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <span>{post.author_name}</span>
           <span>· {timeAgo(post.created_at, t.forum)}</span>
-          <button onClick={upvote} className="flex items-center gap-1 hover:text-[var(--gold-deep)] transition-colors">👍 {post.upvotes}</button>
+          <button onClick={upvote} className="flex items-center gap-1.5 hover:text-[var(--gold-deep)] transition-colors"><ThumbUpIcon className="w-4 h-4" /> {post.upvotes}</button>
         </div>
       </div>
 
@@ -221,7 +222,9 @@ export function ForumPage() {
 
         {!loading && posts.length === 0 && (
           <div className="text-center py-16">
-            <div className="text-4xl mb-3">💬</div>
+            <div className="w-14 h-14 mx-auto mb-3 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
+              <ForumIcon className="w-7 h-7" />
+            </div>
             <p className="text-ink font-semibold mb-2">{t.forum.noPostsTitle}</p>
             <p className="text-muted-foreground text-sm">{t.forum.noPostsBody}</p>
           </div>

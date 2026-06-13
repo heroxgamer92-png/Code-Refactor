@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
-import { ExamPanicIcon, AIAssistantIcon, FocusIcon } from "@/components/ToolIcons";
+import { ExamPanicIcon, AIAssistantIcon, FocusIcon, RocketIcon } from "@/components/ToolIcons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const FEATURE_ICONS = [
@@ -92,7 +92,9 @@ export function ExamPanicPage() {
         </div>
 
         <div className="rounded-3xl border-2 border-rose-100 dark:border-rose-900/30 p-10 md:p-14 text-center mb-12 card-shadow">
-          <div className="text-4xl mb-4">🚀</div>
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
+            <RocketIcon className="w-8 h-8" />
+          </div>
           <h2 className="text-2xl font-bold text-ink mb-3">{te.launchTitle}</h2>
           <p className="text-foreground/60 max-w-md mx-auto mb-8 text-sm leading-relaxed">
             {te.launchBody}

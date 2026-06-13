@@ -5,6 +5,7 @@ import { getToken } from "@/lib/auth/AuthContext";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { ECGLine } from "@/components/MedicalDecor";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { PlayIcon, PauseIcon, CloseIcon, ClockIcon, StarIcon, FocusIcon } from "@/components/ToolIcons";
 
 type Mode = "work" | "break" | "longBreak";
 const DURATIONS: Record<Mode, number> = { work: 25 * 60, break: 5 * 60, longBreak: 15 * 60 };
@@ -121,10 +122,10 @@ export function FocusModePage() {
           <button onClick={toggle}
             className="w-20 h-20 rounded-full text-white font-bold text-lg shadow-xl hover:scale-105 transition-transform"
             style={{ background: MODE_COLORS[mode] }}>
-            {running ? "⏸" : "▶"}
+            {running ? <PauseIcon className="w-8 h-8 mx-auto" /> : <PlayIcon className="w-8 h-8 mx-auto" />}
           </button>
-          <button onClick={() => setFullscreen(false)} className="w-14 h-14 rounded-full border border-border/70 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors text-lg">
-            ✕
+          <button onClick={() => setFullscreen(false)} className="w-14 h-14 rounded-full border border-border/70 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+            <CloseIcon className="w-5 h-5" />
           </button>
         </div>
         {session > 0 && <p className="text-sm text-muted-foreground mt-8">{t.focus.sessionStats(completedSessions, totalMinutes)}</p>}
@@ -188,9 +189,9 @@ export function FocusModePage() {
             </svg>
           </button>
           <button onClick={toggle}
-            className="w-20 h-20 rounded-full text-white font-bold text-2xl shadow-xl hover:scale-105 transition-transform"
+            className="w-20 h-20 rounded-full text-white font-bold shadow-xl hover:scale-105 transition-transform"
             style={{ background: MODE_COLORS[mode] }}>
-            {running ? "⏸" : "▶"}
+            {running ? <PauseIcon className="w-9 h-9 mx-auto" /> : <PlayIcon className="w-9 h-9 mx-auto" />}
           </button>
           <button onClick={() => setFullscreen(true)} className="w-12 h-12 rounded-full border border-border/70 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-4 h-4">
@@ -202,12 +203,12 @@ export function FocusModePage() {
         {/* Session stats */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: t.focus.statCompleted, value: completedSessions, icon: "🍅" },
-            { label: t.focus.statMinutes, value: totalMinutes, icon: "⏱" },
-            { label: t.focus.statXp, value: Math.min(totalMinutes, 100), icon: "⭐" },
+            { label: t.focus.statCompleted, value: completedSessions, icon: <FocusIcon className="w-5 h-5" /> },
+            { label: t.focus.statMinutes, value: totalMinutes, icon: <ClockIcon className="w-5 h-5" /> },
+            { label: t.focus.statXp, value: Math.min(totalMinutes, 100), icon: <StarIcon className="w-5 h-5" /> },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl border border-border/60 bg-card p-4 text-center">
-              <div className="text-xl mb-1">{s.icon}</div>
+              <div className="flex justify-center mb-1.5 text-[var(--gold-deep)]">{s.icon}</div>
               <p className="text-2xl font-bold gold-text">{s.value}</p>
               <p className="text-xs text-muted-foreground">{s.label}</p>
             </div>

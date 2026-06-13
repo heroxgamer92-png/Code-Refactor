@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PremiumIcon, GradCapIcon } from "@/components/ToolIcons";
 
 interface WelcomePopupProps {
   isOwner: boolean;
@@ -23,12 +24,12 @@ export function WelcomePopup({ isOwner, isNew, userName, onClose }: WelcomePopup
   const ownerMsg = {
     ar: "اهلا ايها الرئيس",
     sub: "Welcome back, Commander. Your platform awaits.",
-    emoji: "👑",
+    icon: <PremiumIcon className="w-8 h-8" />,
   };
   const newUserMsg = {
     ar: "نورتنا ايها الدكتور الجميل",
     sub: `Welcome to Easy A⁺, ${userName}! Your academic journey starts now.`,
-    emoji: "🎓",
+    icon: <GradCapIcon className="w-8 h-8" />,
   };
 
   const msg = isOwner ? ownerMsg : newUserMsg;
@@ -66,10 +67,10 @@ export function WelcomePopup({ isOwner, isNew, userName, onClose }: WelcomePopup
         {/* Icon */}
         <div className="flex items-center justify-center gap-2 mb-5">
           <span
-            className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl"
+            className="w-16 h-16 rounded-2xl flex items-center justify-center text-[var(--gold-deep)]"
             style={{ background: "linear-gradient(150deg, color-mix(in oklab,var(--gold) 12%,white), var(--beige))" }}
           >
-            {msg.emoji}
+            {msg.icon}
           </span>
         </div>
 

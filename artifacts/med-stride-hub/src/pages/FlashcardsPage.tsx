@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { getToken } from "@/lib/auth/AuthContext";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { SparkleIcon, FlashcardIcon } from "@/components/ToolIcons";
 
 interface Deck { id: number; title: string; description?: string; topic?: string; color?: string; card_count: number; }
 interface Card { id: number; front: string; back: string; hint?: string; difficulty: number; next_review: string; }
@@ -45,7 +46,9 @@ function StudyMode({ deck, cards, onExit }: { deck: Deck; cards: Card[]; onExit:
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="text-center max-w-sm">
-          <div className="text-5xl mb-4">🎉</div>
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
+            <SparkleIcon className="w-9 h-9" />
+          </div>
           <h2 className="text-2xl font-bold text-ink mb-2">{t.flashcards.sessionComplete}</h2>
           <p className="text-muted-foreground mb-6">{t.flashcards.cardsReviewed(cards.length)}</p>
           <div className="grid grid-cols-3 gap-3 mb-8">
@@ -175,7 +178,9 @@ export function FlashcardsPage() {
 
         {!loading && decks.length === 0 && (
           <div className="text-center py-20">
-            <div className="text-5xl mb-4">🗂</div>
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
+              <FlashcardIcon className="w-9 h-9" />
+            </div>
             <h2 className="text-xl font-bold text-ink mb-2">{t.flashcards.emptyTitle}</h2>
             <p className="text-muted-foreground mb-6">{t.flashcards.emptyBody}</p>
             <button onClick={() => setShowCreate(true)} className="px-6 py-3 rounded-xl text-white font-semibold" style={{ background: "var(--gradient-gold)" }}>
@@ -190,8 +195,8 @@ export function FlashcardsPage() {
               <div className="h-2" style={{ background: colorValue(deck.color) }} />
               <div className="p-6">
                 <div className="flex items-start justify-between mb-3">
-                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl text-white" style={{ background: colorValue(deck.color) }}>
-                    🗂
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style={{ background: colorValue(deck.color) }}>
+                    <FlashcardIcon className="w-6 h-6" />
                   </div>
                   <button onClick={() => deleteDeck(deck.id)} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-red-500 transition-all p-1">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-4 h-4">

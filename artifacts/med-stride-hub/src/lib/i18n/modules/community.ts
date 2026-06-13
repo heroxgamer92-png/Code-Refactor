@@ -64,7 +64,7 @@ export const community = {
       planYearlyDesc: "The best value. Full access, billed annually.",
       planYearlyCta: "Get Yearly Premium",
 
-      ownerNote1: "👑 The platform owner automatically receives ",
+      ownerNote1: "The platform owner automatically receives ",
       ownerNoteStrong: "Lifetime Premium Access",
       ownerNote2: " at no cost.",
 
@@ -72,7 +72,7 @@ export const community = {
       checkoutYearlyTitle: "Yearly Premium — $30/yr",
       checkoutDesc: "Payment integration is coming very soon. We're finalizing our secure checkout with Stripe and Paymob to support global payments.",
       whatsIncluded: "What's included",
-      waitlistNote: "🔔 Get notified when payments go live — join the waitlist below.",
+      waitlistNote: "Get notified when payments go live — join the waitlist below.",
       createAccountNow: "Create free account now →",
       maybeLater: "Maybe later",
 
@@ -274,7 +274,7 @@ export const community = {
       planYearlyDesc: "أفضل قيمة. وصول كامل، بفوترة سنوية.",
       planYearlyCta: "اشترك في المميز السنوي",
 
-      ownerNote1: "👑 يحصل مالك المنصة تلقائيًا على ",
+      ownerNote1: "يحصل مالك المنصة تلقائيًا على ",
       ownerNoteStrong: "وصول مميز مدى الحياة",
       ownerNote2: " بدون أي تكلفة.",
 
@@ -282,7 +282,7 @@ export const community = {
       checkoutYearlyTitle: "المميز السنوي — $30/سنة",
       checkoutDesc: "تكامل الدفع قادم قريبًا جدًا. نحن نضع اللمسات الأخيرة على بوابة دفع آمنة عبر Stripe وPaymob لدعم المدفوعات العالمية.",
       whatsIncluded: "ما الذي يتضمنه",
-      waitlistNote: "🔔 احصل على إشعار عند تفعيل المدفوعات — انضم إلى قائمة الانتظار أدناه.",
+      waitlistNote: "احصل على إشعار عند تفعيل المدفوعات — انضم إلى قائمة الانتظار أدناه.",
       createAccountNow: "أنشئ حسابًا مجانيًا الآن ←",
       maybeLater: "ربما لاحقًا",
 

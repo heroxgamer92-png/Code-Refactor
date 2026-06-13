@@ -8,6 +8,7 @@ import { GoldBackdrop } from "@/components/GoldBackdrop";
 import {
   AIAssistantIcon, FlashcardIcon, FocusIcon, ForumIcon,
   StudyFlowIcon, PlannerIcon, StudyTwinIcon, ExamPanicIcon,
+  FlameIcon, BoltIcon, StarIcon, CalendarIcon, MedalIcon,
 } from "@/components/ToolIcons";
 
 interface DashboardStats {
@@ -27,13 +28,13 @@ interface Achievement { badge_id: string; achieved_at: string; }
 
 const BADGE_ICONS: Record<string, React.ReactNode> = {
   first_login: <FocusIcon className="w-5 h-5" />,
-  streak_3: <span className="text-xl">🔥</span>,
-  streak_7: <span className="text-xl">⚡</span>,
+  streak_3: <FlameIcon className="w-5 h-5" />,
+  streak_7: <BoltIcon className="w-5 h-5" />,
   cards_10: <FlashcardIcon className="w-5 h-5" />,
   cards_50: <FlashcardIcon className="w-5 h-5" />,
   forum_post: <ForumIcon className="w-5 h-5" />,
   ai_chat: <AIAssistantIcon className="w-5 h-5" />,
-  level_5: <span className="text-xl">⭐</span>,
+  level_5: <StarIcon className="w-5 h-5" />,
 };
 
 const QUICK_TOOLS = [
@@ -143,7 +144,7 @@ export function DashboardPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
               {[
                 { icon: <FlashcardIcon className="w-5 h-5 text-[var(--gold-deep)]" />, label: t.dashboard.statDecks, value: stats.decks, sub: t.dashboard.statDecksSub },
-                { icon: <span className="text-xl">📅</span>, label: t.dashboard.statDue, value: stats.dueCards, sub: t.dashboard.statDueSub, urgent: stats.dueCards > 0 },
+                { icon: <CalendarIcon className="w-5 h-5 text-sky-500" />, label: t.dashboard.statDue, value: stats.dueCards, sub: t.dashboard.statDueSub, urgent: stats.dueCards > 0 },
                 { icon: <FocusIcon className="w-5 h-5 text-emerald-500" />, label: t.dashboard.statMinutes, value: stats.totalStudyMinutes, sub: t.dashboard.statMinutesSub },
                 { icon: <ForumIcon className="w-5 h-5 text-amber-500" />, label: t.dashboard.statPosts, value: stats.posts, sub: t.dashboard.statPostsSub },
               ].map((s) => (
@@ -178,7 +179,7 @@ export function DashboardPage() {
                 <div className="flex flex-wrap gap-3">
                   {achievements.map((a) => (
                     <div key={a.badge_id} className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border border-[var(--gold-soft)]/50 bg-card" style={{ background: "color-mix(in oklab,var(--gold) 5%,white)" }}>
-                      <span className="text-[var(--gold-deep)]">{BADGE_ICONS[a.badge_id] ?? "🏅"}</span>
+                      <span className="text-[var(--gold-deep)]">{BADGE_ICONS[a.badge_id] ?? <MedalIcon className="w-5 h-5" />}</span>
                       <div>
                         <p className="text-xs font-semibold text-ink">{(t.dashboard.badges as Record<string, string>)[a.badge_id] ?? a.badge_id}</p>
                         <p className="text-[0.6rem] text-muted-foreground">{new Date(a.achieved_at).toLocaleDateString()}</p>

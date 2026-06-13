@@ -7,16 +7,20 @@ import { ECGLine } from "@/components/MedicalDecor";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Translations } from "@/lib/i18n/translations";
+import {
+  QuizIcon, TrueFalseIcon, FlashcardIcon, ClinicalIcon, EssayIcon, SummaryIcon,
+  BotIcon, ClockIcon, ForumIcon, LightbulbIcon,
+} from "@/components/ToolIcons";
 
 type GenType = "mcq" | "truefalse" | "flashcards" | "clinical" | "essay" | "summary";
 
-const GEN_TYPES: Array<{ id: GenType; icon: string }> = [
-  { id: "mcq", icon: "📝" },
-  { id: "truefalse", icon: "✅" },
-  { id: "flashcards", icon: "🗂" },
-  { id: "clinical", icon: "🏥" },
-  { id: "essay", icon: "✍️" },
-  { id: "summary", icon: "📄" },
+const GEN_TYPES: Array<{ id: GenType; icon: React.ReactNode }> = [
+  { id: "mcq", icon: <QuizIcon className="w-5 h-5" /> },
+  { id: "truefalse", icon: <TrueFalseIcon className="w-5 h-5" /> },
+  { id: "flashcards", icon: <FlashcardIcon className="w-5 h-5" /> },
+  { id: "clinical", icon: <ClinicalIcon className="w-5 h-5" /> },
+  { id: "essay", icon: <EssayIcon className="w-5 h-5" /> },
+  { id: "summary", icon: <SummaryIcon className="w-5 h-5" /> },
 ];
 
 const DIFFICULTIES = ["easy", "medium", "hard"] as const;
@@ -31,7 +35,7 @@ function renderResult(type: GenType, result: Record<string, unknown>, t: Transla
             <li key={j} className={`text-sm px-3 py-2 rounded-xl ${opt.startsWith(q.answer) ? "bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 font-medium" : "bg-muted/50"}`}>{opt}</li>
           ))}
         </ul>
-        <p className="text-xs text-muted-foreground border-t border-border/50 pt-2 mt-2">💡 {q.explanation}</p>
+        <p className="text-xs text-muted-foreground border-t border-border/50 pt-2 mt-2 flex gap-1.5"><LightbulbIcon className="w-3.5 h-3.5 text-[var(--gold)] flex-shrink-0 mt-0.5" />{q.explanation}</p>
       </div>
     ));
   }
@@ -40,7 +44,7 @@ function renderResult(type: GenType, result: Record<string, unknown>, t: Transla
       <div key={i} className="rounded-2xl border border-border/60 bg-card p-5 mb-4">
         <p className="font-semibold text-ink mb-2">{i + 1}. {q.question}</p>
         <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${q.answer ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{q.answer ? t.tools.resTrue : t.tools.resFalse}</span>
-        <p className="text-xs text-muted-foreground mt-2">💡 {q.explanation}</p>
+        <p className="text-xs text-muted-foreground mt-2 flex gap-1.5"><LightbulbIcon className="w-3.5 h-3.5 text-[var(--gold)] flex-shrink-0 mt-0.5" />{q.explanation}</p>
       </div>
     ));
   }
@@ -52,7 +56,7 @@ function renderResult(type: GenType, result: Record<string, unknown>, t: Transla
         <div className="h-px bg-border/60 mb-3" />
         <p className="text-xs text-muted-foreground mb-1">{t.tools.resBack}</p>
         <p className="text-sm text-foreground/80">{f.back}</p>
-        {f.hint && <p className="text-xs text-muted-foreground mt-2">💡 {f.hint}</p>}
+        {f.hint && <p className="text-xs text-muted-foreground mt-2 flex gap-1.5"><LightbulbIcon className="w-3.5 h-3.5 text-[var(--gold)] flex-shrink-0 mt-0.5" />{f.hint}</p>}
       </div>
     ));
   }
@@ -137,13 +141,13 @@ export function ToolsPage() {
         {/* Quick links */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
           {[
-            { label: t.tools.quick.aiChat, icon: "🤖", href: "/ai-assistant" },
-            { label: t.tools.quick.flashcards, icon: "🗂", href: "/flashcards" },
-            { label: t.tools.quick.focusTimer, icon: "🕐", href: "/focus" },
-            { label: t.tools.quick.community, icon: "💬", href: "/forum" },
+            { label: t.tools.quick.aiChat, icon: <BotIcon className="w-6 h-6" />, href: "/ai-assistant" },
+            { label: t.tools.quick.flashcards, icon: <FlashcardIcon className="w-6 h-6" />, href: "/flashcards" },
+            { label: t.tools.quick.focusTimer, icon: <ClockIcon className="w-6 h-6" />, href: "/focus" },
+            { label: t.tools.quick.community, icon: <ForumIcon className="w-6 h-6" />, href: "/forum" },
           ].map((link) => (
             <Link key={link.href} href={link.href} className="rounded-2xl border border-border/60 bg-card p-4 text-center hover:shadow-md hover:-translate-y-0.5 transition-all group">
-              <div className="text-2xl mb-1">{link.icon}</div>
+              <div className="flex justify-center mb-2 text-[var(--gold-deep)]">{link.icon}</div>
               <p className="text-xs font-semibold text-ink group-hover:text-[var(--gold-deep)] transition-colors">{link.label}</p>
             </Link>
           ))}

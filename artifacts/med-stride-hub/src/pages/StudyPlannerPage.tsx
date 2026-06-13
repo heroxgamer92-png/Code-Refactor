@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
-import { PlannerIcon, FocusIcon, FlashcardIcon } from "@/components/ToolIcons";
+import { PlannerIcon, FocusIcon, FlashcardIcon, RocketIcon } from "@/components/ToolIcons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const FEATURE_ICONS = [
@@ -73,7 +73,9 @@ export function StudyPlannerPage() {
         </div>
 
         <div className="rounded-3xl border-2 border-sky-100 dark:border-sky-900/30 p-10 md:p-14 text-center mb-12 card-shadow">
-          <div className="text-4xl mb-4">🚀</div>
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
+            <RocketIcon className="w-8 h-8" />
+          </div>
           <h2 className="text-2xl font-bold text-ink mb-3">{tp.availableTitle}</h2>
           <p className="text-foreground/60 max-w-md mx-auto mb-8 text-sm leading-relaxed">
             {tp.availableBody}

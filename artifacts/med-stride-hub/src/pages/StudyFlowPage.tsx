@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
-import { StudyFlowIcon, FlashcardIcon, FocusIcon, PlannerIcon } from "@/components/ToolIcons";
+import { StudyFlowIcon, FlashcardIcon, FocusIcon, PlannerIcon, BotIcon, ClockIcon, ForumIcon } from "@/components/ToolIcons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const FEATURE_ICONS = [
@@ -15,10 +15,10 @@ const FEATURE_ICONS = [
 ];
 
 const LIVE_TOOLS = [
-  { key: "aiChat", href: "/ai-assistant", icon: "🤖" },
-  { key: "flashcards", href: "/flashcards", icon: "🗂" },
-  { key: "focus", href: "/focus", icon: "⏱" },
-  { key: "forum", href: "/forum", icon: "💬" },
+  { key: "aiChat", href: "/ai-assistant", icon: <BotIcon className="w-4 h-4" /> },
+  { key: "flashcards", href: "/flashcards", icon: <FlashcardIcon className="w-4 h-4" /> },
+  { key: "focus", href: "/focus", icon: <ClockIcon className="w-4 h-4" /> },
+  { key: "forum", href: "/forum", icon: <ForumIcon className="w-4 h-4" /> },
 ] as const;
 
 export function StudyFlowPage() {
@@ -103,8 +103,8 @@ export function StudyFlowPage() {
           <div className="flex flex-wrap items-center justify-center gap-3">
             {LIVE_TOOLS.map((tool) => (
               <Link key={tool.href} href={tool.href}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium border border-border/60 hover:bg-accent hover:border-border transition-colors">
-                <span>{tool.icon}</span>{tf.live[tool.key]}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium border border-border/60 hover:bg-accent hover:border-border transition-colors text-[var(--gold-deep)]">
+                {tool.icon}<span className="text-foreground">{tf.live[tool.key]}</span>
               </Link>
             ))}
           </div>

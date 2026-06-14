@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
+import { PremiumGate } from "@/components/PremiumGate";
 import { PlannerIcon, FocusIcon, FlashcardIcon, RocketIcon } from "@/components/ToolIcons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
@@ -46,68 +47,64 @@ export function StudyPlannerPage() {
           </p>
         </div>
 
-        {/* Mock planner UI */}
-        <div className="rounded-3xl border border-sky-100 dark:border-sky-900/30 overflow-hidden mb-12 card-shadow">
-          <div className="h-1.5 bg-sky-400" />
-          <div className="p-8 bg-gradient-to-br from-sky-50 to-blue-50 dark:from-sky-950/20 dark:to-blue-950/20">
-            <p className="text-xs uppercase tracking-widest text-sky-600 dark:text-sky-400 font-bold mb-4">{tp.previewLabel}</p>
-            <div className="grid grid-cols-7 gap-2">
-              {tp.days.map((day, i) => (
-                <div key={i} className="text-center">
-                  <p className="text-[0.65rem] font-semibold text-muted-foreground mb-2">{day}</p>
-                  <div className="space-y-1.5">
-                    {i < 5 && (
-                      <div className="rounded-lg text-[0.6rem] font-medium text-white p-1.5 text-center leading-tight"
-                        style={{ background: "var(--gradient-gold)" }}>
-                        {tp.schedule[i]}
-                      </div>
-                    )}
-                    {i === 5 && <div className="rounded-lg text-[0.6rem] font-medium bg-sky-200 dark:bg-sky-900 text-sky-700 dark:text-sky-300 p-1.5 text-center">{tp.mockExam}</div>}
-                    {i === 6 && <div className="rounded-lg text-[0.6rem] font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 p-1.5 text-center">{tp.restDay}</div>}
+        <PremiumGate toolName={`${tp.titleLead} ${tp.titleAccent}`}>
+          {/* Mock planner UI */}
+          <div className="rounded-3xl border border-sky-100 dark:border-sky-900/30 overflow-hidden mb-12 card-shadow">
+            <div className="h-1.5 bg-sky-400" />
+            <div className="p-8 bg-gradient-to-br from-sky-50 to-blue-50 dark:from-sky-950/20 dark:to-blue-950/20">
+              <p className="text-xs uppercase tracking-widest text-sky-600 dark:text-sky-400 font-bold mb-4">{tp.previewLabel}</p>
+              <div className="grid grid-cols-7 gap-2">
+                {tp.days.map((day, i) => (
+                  <div key={i} className="text-center">
+                    <p className="text-[0.65rem] font-semibold text-muted-foreground mb-2">{day}</p>
+                    <div className="space-y-1.5">
+                      {i < 5 && (
+                        <div className="rounded-lg text-[0.6rem] font-medium text-white p-1.5 text-center leading-tight"
+                          style={{ background: "var(--gradient-gold)" }}>
+                          {tp.schedule[i]}
+                        </div>
+                      )}
+                      {i === 5 && <div className="rounded-lg text-[0.6rem] font-medium bg-sky-200 dark:bg-sky-900 text-sky-700 dark:text-sky-300 p-1.5 text-center">{tp.mockExam}</div>}
+                      {i === 6 && <div className="rounded-lg text-[0.6rem] font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 p-1.5 text-center">{tp.restDay}</div>}
+                    </div>
                   </div>
+                ))}
+              </div>
+              <p className="text-[0.65rem] text-muted-foreground mt-4 text-center">{tp.previewNote}</p>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border-2 border-sky-100 dark:border-sky-900/30 p-10 md:p-14 text-center mb-12 card-shadow">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
+              <RocketIcon className="w-8 h-8" />
+            </div>
+            <h2 className="text-2xl font-bold text-ink mb-3">{tp.availableTitle}</h2>
+            <p className="text-foreground/60 max-w-md mx-auto text-sm leading-relaxed">
+              {tp.availableBody}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground font-semibold text-center mb-8">{tp.whatsComing}</p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {tp.features.map((f, i) => (
+                <div key={f.title} className="rounded-2xl border border-border/50 bg-card p-6 card-shadow opacity-80">
+                  <div className="text-2xl mb-3">{FEATURE_ICONS[i]}</div>
+                  <h3 className="font-semibold text-ink text-sm mb-1.5">{f.title}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
                 </div>
               ))}
             </div>
-            <p className="text-[0.65rem] text-muted-foreground mt-4 text-center">{tp.previewNote}</p>
           </div>
-        </div>
 
-        <div className="rounded-3xl border-2 border-sky-100 dark:border-sky-900/30 p-10 md:p-14 text-center mb-12 card-shadow">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
-            <RocketIcon className="w-8 h-8" />
+          <div className="mt-16 rounded-2xl border border-border/60 bg-card p-6 text-center card-shadow">
+            <p className="text-sm text-muted-foreground mb-4">{tp.focusLabel}</p>
+            <Link href="/focus"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-medium border border-border/60 hover:bg-accent transition-colors">
+              {tp.openFocus}
+            </Link>
           </div>
-          <h2 className="text-2xl font-bold text-ink mb-3">{tp.availableTitle}</h2>
-          <p className="text-foreground/60 max-w-md mx-auto mb-8 text-sm leading-relaxed">
-            {tp.availableBody}
-          </p>
-          <Link href="/premium"
-            className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl text-white font-semibold premium-shadow hover:scale-[1.02] transition-all"
-            style={{ background: "var(--gradient-gold)" }}>
-            {tp.securePremium}
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 rtl:rotate-180"><path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </Link>
-        </div>
-
-        <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground font-semibold text-center mb-8">{tp.whatsComing}</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {tp.features.map((f, i) => (
-              <div key={f.title} className="rounded-2xl border border-border/50 bg-card p-6 card-shadow opacity-80">
-                <div className="text-2xl mb-3">{FEATURE_ICONS[i]}</div>
-                <h3 className="font-semibold text-ink text-sm mb-1.5">{f.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-16 rounded-2xl border border-border/60 bg-card p-6 text-center card-shadow">
-          <p className="text-sm text-muted-foreground mb-4">{tp.focusLabel}</p>
-          <Link href="/focus"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-medium border border-border/60 hover:bg-accent transition-colors">
-            {tp.openFocus}
-          </Link>
-        </div>
+        </PremiumGate>
       </main>
       <SiteFooter />
     </div>

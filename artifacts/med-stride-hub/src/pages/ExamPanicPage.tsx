@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
+import { PremiumGate } from "@/components/PremiumGate";
 import { ExamPanicIcon, AIAssistantIcon, FocusIcon, RocketIcon } from "@/components/ToolIcons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
@@ -86,45 +87,39 @@ export function ExamPanicPage() {
           </p>
         </div>
 
-        {/* Mock output */}
-        <div className="mb-12">
-          <MockPanicOutput />
-        </div>
-
-        <div className="rounded-3xl border-2 border-rose-100 dark:border-rose-900/30 p-10 md:p-14 text-center mb-12 card-shadow">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
-            <RocketIcon className="w-8 h-8" />
+        <PremiumGate toolName={`${te.titleLead} ${te.titleAccent}`}>
+          {/* Mock output */}
+          <div className="mb-12">
+            <MockPanicOutput />
           </div>
-          <h2 className="text-2xl font-bold text-ink mb-3">{te.launchTitle}</h2>
-          <p className="text-foreground/60 max-w-md mx-auto mb-8 text-sm leading-relaxed">
-            {te.launchBody}
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link href="/premium"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl text-white font-semibold premium-shadow hover:scale-[1.02] transition-all"
-              style={{ background: "var(--gradient-gold)" }}>
-              {te.getUnlimited}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 rtl:rotate-180"><path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </Link>
+
+          <div className="rounded-3xl border-2 border-rose-100 dark:border-rose-900/30 p-10 md:p-14 text-center mb-12 card-shadow">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
+              <RocketIcon className="w-8 h-8" />
+            </div>
+            <h2 className="text-2xl font-bold text-ink mb-3">{te.launchTitle}</h2>
+            <p className="text-foreground/60 max-w-md mx-auto mb-8 text-sm leading-relaxed">
+              {te.launchBody}
+            </p>
             <Link href="/ai-assistant"
               className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl text-foreground font-semibold border border-border/70 hover:bg-accent transition-all">
               {te.tryAiChat}
             </Link>
           </div>
-        </div>
 
-        <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground font-semibold text-center mb-8">{te.whatsComing}</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {te.features.map((f, i) => (
-              <div key={f.title} className="rounded-2xl border border-border/50 bg-card p-6 card-shadow opacity-80">
-                <div className="text-2xl mb-3">{FEATURE_ICONS[i]}</div>
-                <h3 className="font-semibold text-ink text-sm mb-1.5">{f.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
-              </div>
-            ))}
+          <div>
+            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground font-semibold text-center mb-8">{te.whatsComing}</p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {te.features.map((f, i) => (
+                <div key={f.title} className="rounded-2xl border border-border/50 bg-card p-6 card-shadow opacity-80">
+                  <div className="text-2xl mb-3">{FEATURE_ICONS[i]}</div>
+                  <h3 className="font-semibold text-ink text-sm mb-1.5">{f.title}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </PremiumGate>
       </main>
       <SiteFooter />
     </div>

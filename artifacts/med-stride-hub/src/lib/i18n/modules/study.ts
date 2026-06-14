@@ -130,6 +130,23 @@ export const study = {
         { title: "Exam Strategy Tips", desc: "Time management, guessing strategies, and topic prioritization advice tailored to your exam type." },
       ],
     },
+
+    premiumGate: {
+      lockBadge: "Premium feature",
+      lockTitle: (tool: string) => `${tool} is a Premium tool`,
+      lockBody:
+        "This tool is part of Premium. Upgrade to unlock it along with every other AI study tool on Easy A⁺.",
+      lockFeatures: [
+        "All four AI study tools",
+        "Advanced progress analytics & insights",
+        "Priority support",
+      ],
+      lockCta: "Get Premium",
+      lockBack: "Back to Dashboard",
+      unlockedBadge: "Premium unlocked",
+      unlockedNote: (tool: string) =>
+        `You have full Premium access. ${tool} is launching soon — your account is already ready.`,
+    },
   },
 
   ar: {
@@ -262,6 +279,23 @@ export const study = {
         { title: "أوراق المعادلات", desc: "يحصل طلاب الهندسة على تفكيك فوري للمعادلات مع الوحدات والاشتقاقات والتطبيقات الشائعة." },
         { title: "نصائح استراتيجية للامتحان", desc: "إدارة الوقت، واستراتيجيات التخمين، وترتيب أولويات المواضيع بما يناسب نوع امتحانك." },
       ],
+    },
+
+    premiumGate: {
+      lockBadge: "ميزة مميزة",
+      lockTitle: (tool: string) => `${tool} أداة مميزة`,
+      lockBody:
+        "هذه الأداة جزء من الباقة المميزة. قم بالترقية لفتحها مع جميع أدوات المذاكرة بالذكاء الاصطناعي في Easy A⁺.",
+      lockFeatures: [
+        "جميع أدوات المذاكرة الأربع بالذكاء الاصطناعي",
+        "تحليلات ورؤى تقدّم متقدمة",
+        "دعم ذو أولوية",
+      ],
+      lockCta: "احصل على الباقة المميزة",
+      lockBack: "العودة للوحة التحكم",
+      unlockedBadge: "تم فتح الباقة المميزة",
+      unlockedNote: (tool: string) =>
+        `لديك وصول كامل للباقة المميزة. ${tool} ستُطلق قريبًا — حسابك جاهز بالفعل.`,
     },
   },
 } as const;

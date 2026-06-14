@@ -96,6 +96,7 @@ export const account = {
         panic: { label: "Exam Panic", desc: "Last-minute prep" },
         focus: { label: "Focus Mode", desc: "Pomodoro timer" },
         community: { label: "Community", desc: "Ask & discuss" },
+        studyProfile: { label: "Study Profile", desc: "Your analytics" },
       },
       badges: {
         first_login: "First Login",
@@ -207,6 +208,7 @@ export const account = {
         panic: { label: "طوارئ الامتحان", desc: "تحضير اللحظات الأخيرة" },
         focus: { label: "وضع التركيز", desc: "مؤقّت بومودورو" },
         community: { label: "المجتمع", desc: "اسأل وناقش" },
+        studyProfile: { label: "ملف المذاكرة", desc: "تحليلاتك" },
       },
       badges: {
         first_login: "أول تسجيل دخول",

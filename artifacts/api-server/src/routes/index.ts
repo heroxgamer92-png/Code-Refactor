@@ -9,6 +9,7 @@ import flashcardsRouter from "./flashcards";
 import forumRouter from "./forum";
 import userRouter from "./user";
 import paymentsRouter from "./payments";
+import learningRouter from "./learning";
 
 const router: IRouter = Router();
 
@@ -18,6 +19,7 @@ router.use(aiRouter);
 router.use(flashcardsRouter);
 router.use(forumRouter);
 router.use(userRouter);
+router.use(learningRouter);
 router.use(paymentsRouter);
 router.use(contactRouter);
 router.use(analyticsRouter);

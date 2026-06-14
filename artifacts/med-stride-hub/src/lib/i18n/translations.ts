@@ -3,6 +3,7 @@ import { access } from "./modules/access";
 import { study } from "./modules/study";
 import { toolset } from "./modules/toolset";
 import { community } from "./modules/community";
+import { learning } from "./modules/learning";
 
 export type Locale = "en" | "ar";
 
@@ -350,6 +351,7 @@ export const translations = {
     ...study.en,
     ...toolset.en,
     ...community.en,
+    ...learning.en,
   },
 
   ar: {
@@ -691,6 +693,7 @@ export const translations = {
     ...study.ar,
     ...toolset.ar,
     ...community.ar,
+    ...learning.ar,
   },
 };
 

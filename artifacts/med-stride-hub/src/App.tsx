@@ -26,6 +26,7 @@ import { StudyFlowPage } from "@/pages/StudyFlowPage";
 import { StudyPlannerPage } from "@/pages/StudyPlannerPage";
 import { StudyTwinPage } from "@/pages/StudyTwinPage";
 import { ExamPanicPage } from "@/pages/ExamPanicPage";
+import { StudyProfilePage } from "@/pages/StudyProfilePage";
 
 interface WelcomeState { show: boolean; isNew: boolean; isOwner: boolean; userName: string; }
 
@@ -82,6 +83,7 @@ function Router() {
         <Route path="/study-planner"><ProtectedRoute component={StudyPlannerPage} /></Route>
         <Route path="/study-twin"><ProtectedRoute component={StudyTwinPage} /></Route>
         <Route path="/exam-panic"><ProtectedRoute component={ExamPanicPage} /></Route>
+        <Route path="/study-profile"><ProtectedRoute component={StudyProfilePage} /></Route>
 
         {/* Hidden admin panel */}
         <Route path="/zm-admin" component={AdminPage} />

@@ -3,3 +3,4 @@
 - [i18n translations](i18n-translations.md) — en/ar in one object, type derived from en only so ar key gaps render undefined; verify parity manually after edits.
 - [Icon system (no emojis)](icon-system.md) — gold line-art SVGs in ToolIcons.tsx; emojis banned site-wide; ✓ → ← kept as typographic.
 - [Test infrastructure](test-infra.md) — vitest at repo root, `pnpm test`; co-locate `*.test.ts`; root devDeps must be hand-added then `pnpm install -w` (install tool refuses root).
+- [Learning analytics layer](learning-analytics.md) — quiz/progress/perf/event tables; write via /api/learning/* endpoints; profile is server-side premium-gated; daily/topic upserts.

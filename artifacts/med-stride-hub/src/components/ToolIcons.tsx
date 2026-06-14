@@ -23,6 +23,18 @@ export function StudyFlowIcon({ className, style }: IconProps) {
   );
 }
 
+/* Bar chart with rising trend → Study Profile / analytics */
+export function ChartIcon({ className, style }: IconProps) {
+  return (
+    <Svg className={className} style={style}>
+      <path d="M3 3v18h18" />
+      <rect x="7" y="12" width="3" height="6" rx="0.5" />
+      <rect x="12.5" y="8" width="3" height="10" rx="0.5" />
+      <rect x="18" y="5" width="3" height="13" rx="0.5" />
+    </Svg>
+  );
+}
+
 /* Calendar with check → Smart Planner */
 export function PlannerIcon({ className, style }: IconProps) {
   return (

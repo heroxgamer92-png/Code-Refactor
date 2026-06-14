@@ -57,7 +57,7 @@ export function StudyFlowPage() {
 
         {/* Coming soon card */}
         <div className="rounded-3xl border-2 border-[var(--gold-soft)]/50 overflow-hidden mb-12"
-          style={{ background: "linear-gradient(145deg, var(--beige), color-mix(in oklab, var(--gold) 6%, white))" }}>
+          style={{ background: "linear-gradient(145deg, var(--beige), color-mix(in oklab, var(--gold) 6%, var(--card)))" }}>
           <div className="h-1.5" style={{ background: "var(--gradient-gold)" }} />
           <div className="p-10 md:p-14 text-center">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-6"

@@ -179,7 +179,7 @@ export function DashboardPage() {
                 <h2 className="text-lg font-bold text-ink mb-4">{t.dashboard.recentAchievements}</h2>
                 <div className="flex flex-wrap gap-3">
                   {achievements.map((a) => (
-                    <div key={a.badge_id} className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border border-[var(--gold-soft)]/50 bg-card" style={{ background: "color-mix(in oklab,var(--gold) 5%,white)" }}>
+                    <div key={a.badge_id} className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border border-[var(--gold-soft)]/50 bg-card" style={{ background: "color-mix(in oklab,var(--gold) 5%,var(--card))" }}>
                       <span className="text-[var(--gold-deep)]">{BADGE_ICONS[a.badge_id] ?? <MedalIcon className="w-5 h-5" />}</span>
                       <div>
                         <p className="text-xs font-semibold text-ink">{(t.dashboard.badges as Record<string, string>)[a.badge_id] ?? a.badge_id}</p>

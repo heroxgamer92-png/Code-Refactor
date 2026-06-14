@@ -91,7 +91,7 @@ function HeroSection() {
         {/* Hero visual */}
         <div className="mt-20 relative max-w-4xl mx-auto">
           <div className="rounded-3xl border border-[var(--gold-soft)]/40 overflow-hidden premium-shadow"
-            style={{ background: "linear-gradient(145deg, var(--beige) 0%, color-mix(in oklab, var(--gold) 5%, white) 100%)" }}>
+            style={{ background: "linear-gradient(145deg, var(--beige) 0%, color-mix(in oklab, var(--gold) 5%, var(--card)) 100%)" }}>
             <div className="h-2 w-full" style={{ background: "var(--gradient-gold)" }} />
             <div className="p-8 md:p-12">
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -288,7 +288,7 @@ function FutureVisionSection() {
         <div className="grid md:grid-cols-3 gap-6">
           {phases.map((phase, idx) => (
             <div key={idx} className={`rounded-3xl border p-8 relative overflow-hidden ${phase.done
-              ? "border-[var(--gold-soft)]/60 bg-gradient-to-br from-[var(--beige)] to-[color-mix(in_oklab,var(--gold)_5%,white)]"
+              ? "border-[var(--gold-soft)]/60 bg-gradient-to-br from-[var(--beige)] to-[color-mix(in_oklab,var(--gold)_5%,var(--card))]"
               : "border-border/50 bg-card"}`}>
               {phase.done && (
                 <div className="absolute top-0 start-0 end-0 h-1" style={{ background: "var(--gradient-gold)" }} />
@@ -332,7 +332,7 @@ function CTASection() {
     <section className="py-24 lg:py-32 border-t border-border/60">
       <div className="max-w-3xl mx-auto px-6 text-center">
         <div className="rounded-3xl border border-[var(--gold-soft)]/50 overflow-hidden premium-shadow"
-          style={{ background: "linear-gradient(145deg, var(--beige), color-mix(in oklab, var(--gold) 8%, white))" }}>
+          style={{ background: "linear-gradient(145deg, var(--beige), color-mix(in oklab, var(--gold) 8%, var(--card)))" }}>
           <div className="h-1.5 w-full" style={{ background: "var(--gradient-gold)" }} />
           <div className="p-12 md:p-16">
             <div className="text-4xl mb-4 font-display italic text-[var(--gold-deep)] font-bold">A<sup className="text-2xl">+</sup></div>
@@ -353,7 +353,7 @@ function CTASection() {
                 <Icon d={ICONS.arrow} className="w-4 h-4" />
               </Link>
               <Link href="/premium"
-                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl text-[var(--gold-deep)] font-semibold border border-[var(--gold-soft)]/60 bg-white/50 hover:bg-white/80 transition-all">
+                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl text-[var(--gold-deep)] font-semibold border border-[var(--gold-soft)]/60 bg-card/50 hover:bg-card/80 transition-all">
                 {c.secondary}
               </Link>
             </div>

@@ -240,7 +240,7 @@ export function ContactPage() {
             >
               <span
                 className="w-10 h-10 rounded-xl flex items-center justify-center text-[var(--gold-deep)] flex-shrink-0"
-                style={{ background: "linear-gradient(135deg, color-mix(in oklab,var(--gold) 12%,white), var(--beige))" }}
+                style={{ background: "linear-gradient(135deg, color-mix(in oklab,var(--gold) 12%,var(--card)), var(--beige))" }}
               >
                 {c.icon}
               </span>

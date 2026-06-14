@@ -69,7 +69,7 @@ function LockedState() {
           <ChartIcon className="w-8 h-8" />
         </div>
       </div>
-      <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-[var(--gold-deep)] mb-3" style={{ background: "color-mix(in oklab,var(--gold) 12%,white)" }}>
+      <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-[var(--gold-deep)] mb-3" style={{ background: "color-mix(in oklab,var(--gold) 12%,var(--card))" }}>
         {sp.lockedBadge}
       </span>
       <h2 className="text-2xl md:text-3xl font-bold text-ink mb-3">{sp.lockedTitle}</h2>
@@ -312,7 +312,7 @@ export function StudyProfilePage() {
               ) : (
                 <div className="space-y-3">
                   {data.recentQuizzes.map((q) => (
-                    <div key={q.id} className="flex items-center justify-between gap-4 p-3.5 rounded-2xl border border-border/50" style={{ background: "color-mix(in oklab,var(--gold) 3%,white)" }}>
+                    <div key={q.id} className="flex items-center justify-between gap-4 p-3.5 rounded-2xl border border-border/50" style={{ background: "color-mix(in oklab,var(--gold) 3%,var(--card))" }}>
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="text-[var(--gold-deep)] flex-shrink-0"><MedalIcon className="w-5 h-5" /></span>
                         <div className="min-w-0">

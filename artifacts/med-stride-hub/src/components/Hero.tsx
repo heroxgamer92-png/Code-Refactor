@@ -46,7 +46,7 @@ export function Hero() {
             className="absolute -inset-8 rounded-[2.5rem] opacity-30 blur-3xl pointer-events-none"
             style={{ background: "var(--gradient-gold)" }}
           />
-          <div className="relative rounded-[2rem] overflow-hidden bg-white premium-shadow border border-border/60">
+          <div className="relative rounded-[2rem] overflow-hidden bg-card premium-shadow border border-border/60">
             <img
               src={brandHero}
               alt="zIAd's MED — AI tools for medical students"

@@ -124,7 +124,7 @@ export function NavigationCards() {
                 {/* Icon + tag row */}
                 <div className="relative flex items-start justify-between mb-6">
                   <div className="w-14 h-14 rounded-2xl flex items-center justify-center border border-[var(--gold-soft)]/40 transition-transform duration-300 group-hover:scale-105"
-                    style={{ background: `linear-gradient(150deg, color-mix(in oklab, ${c.accent} 9%, white), var(--beige))`, color: c.accent }}>
+                    style={{ background: `linear-gradient(150deg, color-mix(in oklab, ${c.accent} 9%, var(--card)), var(--beige))`, color: c.accent }}>
                     <span className="w-8 h-8 block">{c.icon}</span>
                   </div>
                   <span className={[

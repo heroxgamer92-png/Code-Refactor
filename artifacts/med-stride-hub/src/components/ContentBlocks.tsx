@@ -40,9 +40,9 @@ export function TipBox({
   variant?: "tip" | "hack" | "quote";
 }) {
   const styles = {
-    tip: "from-[var(--beige)] to-white border-[var(--gold-soft)]/60",
-    hack: "from-white to-[var(--beige)] border-[var(--gold)]/40",
-    quote: "from-[var(--beige)]/60 to-white border-[var(--gold-soft)]/40",
+    tip: "from-[var(--beige)] to-card border-[var(--gold-soft)]/60",
+    hack: "from-card to-[var(--beige)] border-[var(--gold)]/40",
+    quote: "from-[var(--beige)]/60 to-card border-[var(--gold-soft)]/40",
   }[variant];
 
   return (
@@ -75,7 +75,7 @@ export function NumberedList({ items }: { items: string[] }) {
       {items.map((item, i) => (
         <li
           key={i}
-          className="flex items-start gap-4 p-5 rounded-xl bg-white border border-border/60 soft-shadow hover:border-[var(--gold-soft)] transition-colors"
+          className="flex items-start gap-4 p-5 rounded-xl bg-card border border-border/60 soft-shadow hover:border-[var(--gold-soft)] transition-colors"
         >
           <span
             className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm text-white"
@@ -127,7 +127,7 @@ export function FeatureCard({
   image?: string;
 }) {
   return (
-    <article className="group rounded-2xl bg-white border border-border/60 overflow-hidden card-shadow hover:premium-shadow transition-all duration-500 hover:-translate-y-1">
+    <article className="group rounded-2xl bg-card border border-border/60 overflow-hidden card-shadow hover:premium-shadow transition-all duration-500 hover:-translate-y-1">
       {image && (
         <div className="aspect-[16/9] overflow-hidden bg-[var(--beige)]">
           <img

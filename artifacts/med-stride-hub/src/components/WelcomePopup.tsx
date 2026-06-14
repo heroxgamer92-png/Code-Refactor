@@ -68,7 +68,7 @@ export function WelcomePopup({ isOwner, isNew, userName, onClose }: WelcomePopup
         <div className="flex items-center justify-center gap-2 mb-5">
           <span
             className="w-16 h-16 rounded-2xl flex items-center justify-center text-[var(--gold-deep)]"
-            style={{ background: "linear-gradient(150deg, color-mix(in oklab,var(--gold) 12%,white), var(--beige))" }}
+            style={{ background: "linear-gradient(150deg, color-mix(in oklab,var(--gold) 12%,var(--card)), var(--beige))" }}
           >
             {msg.icon}
           </span>

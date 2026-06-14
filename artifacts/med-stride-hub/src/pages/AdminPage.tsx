@@ -63,7 +63,7 @@ function BarChart({ data }: { data: Array<{ date: string; count: number }> }) {
 function StatCard({ label, value, sub, gold = false }: { label: string; value: number | string; sub?: string; gold?: boolean }) {
   return (
     <div className={`rounded-2xl border p-5 shadow-sm ${gold ? "border-[var(--gold-soft)]/60" : "border-border/60 bg-card"}`}
-      style={gold ? { background: "linear-gradient(145deg,var(--beige),color-mix(in oklab,var(--gold) 8%,white))" } : {}}>
+      style={gold ? { background: "linear-gradient(145deg,var(--beige),color-mix(in oklab,var(--gold) 8%,var(--card)))" } : {}}>
       <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground font-medium">{label}</p>
       <p className="text-3xl font-bold mt-2 mb-1" style={{ background: "var(--gradient-gold)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
         {typeof value === "number" ? value.toLocaleString() : value}
@@ -305,7 +305,7 @@ function CouponsTab({ token, onLogout }: { token: string; onLogout: () => void }
     <div className="space-y-8">
       {/* Generator */}
       <div className="rounded-3xl border border-[var(--gold-soft)]/60 p-8"
-        style={{ background: "linear-gradient(145deg,var(--beige),color-mix(in oklab,var(--gold) 6%,white))" }}>
+        style={{ background: "linear-gradient(145deg,var(--beige),color-mix(in oklab,var(--gold) 6%,var(--card)))" }}>
         <h2 className="text-lg font-bold text-ink mb-1">{t.admin.generatorTitle}</h2>
         <p className="text-xs text-muted-foreground mb-6">{t.admin.generatorSubtitle}</p>
         <form onSubmit={generate} className="flex items-end gap-3 flex-wrap">
@@ -325,7 +325,7 @@ function CouponsTab({ token, onLogout }: { token: string; onLogout: () => void }
         </form>
 
         {generated && (
-          <div className="mt-6 rounded-2xl border border-[var(--gold-soft)] bg-white/70 p-5 flex items-center justify-between gap-4">
+          <div className="mt-6 rounded-2xl border border-[var(--gold-soft)] bg-card/70 p-5 flex items-center justify-between gap-4">
             <div>
               <p className="text-[0.65rem] uppercase tracking-widest text-[var(--gold-deep)] font-bold mb-1">{t.admin.generatedCode}</p>
               <p className="text-2xl font-mono font-bold text-ink tracking-wider">{generated}</p>

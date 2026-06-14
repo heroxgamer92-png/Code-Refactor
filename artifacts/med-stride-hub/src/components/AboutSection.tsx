@@ -69,7 +69,7 @@ export function AboutSection() {
             {/* Mission block */}
             <div
               className="relative rounded-2xl p-6 overflow-hidden border border-[var(--gold-soft)]/40"
-              style={{ background: "linear-gradient(135deg, color-mix(in oklab,var(--gold) 7%,white), var(--beige))" }}
+              style={{ background: "linear-gradient(135deg, color-mix(in oklab,var(--gold) 7%,var(--card)), var(--beige))" }}
             >
               <div
                 aria-hidden
@@ -98,7 +98,7 @@ export function AboutSection() {
                 >
                   <span
                     className="inline-flex w-12 h-12 rounded-xl items-center justify-center text-[var(--gold-deep)] mb-4"
-                    style={{ background: "linear-gradient(135deg, color-mix(in oklab,var(--gold) 10%,white), var(--beige))" }}
+                    style={{ background: "linear-gradient(135deg, color-mix(in oklab,var(--gold) 10%,var(--card)), var(--beige))" }}
                   >
                     {p.icon}
                   </span>

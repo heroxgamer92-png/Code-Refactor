@@ -202,7 +202,7 @@ function PriceCard({
         : "border border-border/60 card-shadow hover:premium-shadow hover:-translate-y-1"
     }`}
       style={highlight
-        ? { background: "linear-gradient(145deg, var(--beige), color-mix(in oklab, var(--gold) 7%, white))" }
+        ? { background: "linear-gradient(145deg, var(--beige), color-mix(in oklab, var(--gold) 7%, var(--card)))" }
         : { background: "var(--card)" }}>
 
       {highlight && <div className="absolute top-0 start-0 end-0 h-1.5 rounded-t-3xl" style={{ background: "var(--gradient-gold)" }} />}

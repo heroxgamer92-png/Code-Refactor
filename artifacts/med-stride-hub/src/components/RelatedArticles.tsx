@@ -28,7 +28,7 @@ const articles = [
 
 export function RelatedArticles() {
   return (
-    <section id="related" className="py-24 bg-gradient-to-b from-white to-[var(--beige)]/40 border-t border-border/60">
+    <section id="related" className="py-24 bg-gradient-to-b from-card to-[var(--beige)]/40 border-t border-border/60">
       <div className="max-w-7xl mx-auto px-6 lg:px-10">
         <div className="text-center mb-14">
           <p className="text-xs uppercase tracking-[0.3em] text-[var(--gold-deep)] font-medium mb-3">
@@ -48,7 +48,7 @@ export function RelatedArticles() {
               href={a.url}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="group rounded-2xl bg-white border border-border/60 overflow-hidden card-shadow hover:premium-shadow transition-all duration-500 hover:-translate-y-1 flex flex-col"
+              className="group rounded-2xl bg-card border border-border/60 overflow-hidden card-shadow hover:premium-shadow transition-all duration-500 hover:-translate-y-1 flex flex-col"
             >
               <div className="aspect-[4/3] overflow-hidden bg-[var(--beige)]">
                 <img src={a.img} alt={a.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />

@@ -51,7 +51,7 @@ function PostCard({ post, onClick }: { post: Post; onClick: () => void }) {
             <div className="flex flex-wrap gap-1.5 mt-2">
               {tags.map((tag) => (
                 <span key={tag} className="text-[0.65rem] px-2 py-0.5 rounded-full border border-[var(--gold-soft)]/50 text-[var(--gold-deep)]"
-                  style={{ background: "color-mix(in oklab,var(--gold) 7%,white)" }}>{t.forum.tags[tag] ?? tag}</span>
+                  style={{ background: "color-mix(in oklab,var(--gold) 7%,var(--card))" }}>{t.forum.tags[tag] ?? tag}</span>
               ))}
             </div>
           )}

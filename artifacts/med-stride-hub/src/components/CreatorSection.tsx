@@ -81,7 +81,7 @@ export function CreatorSection() {
                       <span
                         key={tag}
                         className="px-3 py-1 rounded-full text-xs font-medium text-[var(--gold-deep)] border border-[var(--gold-soft)]/50"
-                        style={{ background: "color-mix(in oklab,var(--gold) 8%,white)" }}
+                        style={{ background: "color-mix(in oklab,var(--gold) 8%,var(--card))" }}
                       >
                         {tag}
                       </span>

@@ -1,113 +1,194 @@
-import { Link } from "wouter";
+import { useEffect, useRef, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { PremiumGate } from "@/components/PremiumGate";
-import { StudyTwinIcon, ForumIcon, FocusIcon, RocketIcon } from "@/components/ToolIcons";
+import { StudyTwinIcon } from "@/components/ToolIcons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { getToken } from "@/lib/auth/AuthContext";
+import { logLearningEvent } from "@/lib/ai/aiTools";
 
-const FEATURE_ICONS = [
-  <ForumIcon className="w-6 h-6" />,
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><circle cx="9" cy="9" r="6" /><path d="M15 15l6 6M9 3v6M6 6h6" /></svg>,
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>,
-  <StudyTwinIcon className="w-6 h-6" />,
-  <FocusIcon className="w-6 h-6" />,
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>,
-];
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
 
-function MockConversation() {
-  const { t } = useI18n();
-  const tt = t.studyTwin;
+function Spinner() {
   return (
-    <div className="rounded-2xl border border-violet-100 dark:border-violet-900/30 bg-gradient-to-br from-violet-50 to-purple-50 dark:from-violet-950/20 dark:to-purple-950/20 p-6 space-y-3">
-      <p className="text-xs uppercase tracking-widest text-violet-600 dark:text-violet-400 font-bold mb-4">{tt.previewLabel}</p>
-      {tt.conversation.map((m, i) => (
-        <div key={i} className={`flex gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
-          <div className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold ${
-            m.role === "twin" ? "text-white" : "bg-white dark:bg-white/10 border border-border/60 text-[var(--gold-deep)]"
-          }`}
-            style={m.role === "twin" ? { background: "var(--gradient-gold)" } : {}}>
-            {m.role === "twin" ? tt.aiAvatar : tt.meAvatar}
-          </div>
-          <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
-            m.role === "twin"
-              ? "bg-white dark:bg-white/10 border border-border/50 text-foreground/80"
-              : "text-white"
-          }`}
-            style={m.role === "user" ? { background: "var(--gradient-gold)" } : {}}>
-            {m.text}
-          </div>
-        </div>
-      ))}
-      <p className="text-[0.65rem] text-muted-foreground text-center pt-2">{tt.previewNote}</p>
-    </div>
+    <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="12" cy="12" r="10" strokeOpacity="0.2" />
+      <path d="M12 2a10 10 0 0 1 10 10" strokeLinecap="round" />
+    </svg>
   );
 }
 
 export function StudyTwinPage() {
   const { t } = useI18n();
-  const tt = t.studyTwin;
+  const tp = t.studyTwin;
+
+  const [subject, setSubject] = useState("");
+  const [started, setStarted] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [streaming, setStreaming] = useState(false);
+  const [error, setError] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, streaming]);
+
+  async function stream(message: string, history: ChatMessage[]) {
+    setStreaming(true); setError("");
+    setMessages([...history, { role: "assistant", content: "" }]);
+    try {
+      const resp = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}) },
+        body: JSON.stringify({ message, history }),
+      });
+      if (!resp.ok || !resp.body) throw new Error("failed");
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let acc = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const parts = buf.split("\n\n");
+        buf = parts.pop() ?? "";
+        for (const part of parts) {
+          if (!part.startsWith("data: ")) continue;
+          try {
+            const data = JSON.parse(part.slice(6));
+            if (data.content) {
+              acc += data.content;
+              setMessages([...history, { role: "assistant", content: acc }]);
+            }
+          } catch { /* ignore */ }
+        }
+      }
+      if (!acc) setError(tp.errFailed);
+    } catch {
+      setError(tp.errConnection);
+      setMessages(history);
+    } finally {
+      setStreaming(false);
+    }
+  }
+
+  async function start() {
+    const subj = subject.trim();
+    if (!subj || streaming) return;
+    setStarted(true);
+    logLearningEvent("study_twin", { subject: subj });
+    const prompt =
+      `Act as my Study Twin — a Socratic study partner for the subject: ${subj}. ` +
+      `Quiz me with one challenging question at a time. After each of my answers, give brief feedback ` +
+      `(what was right, what was missing), then ask the next, progressively harder question. ` +
+      `Keep your turns concise. Start now with a short greeting and your first question.`;
+    await stream(prompt, []);
+  }
+
+  async function send() {
+    const text = input.trim();
+    if (!text || streaming) return;
+    setInput("");
+    await stream(text, [...messages, { role: "user", content: text }]);
+  }
+
+  function end() {
+    setStarted(false); setMessages([]); setInput(""); setError(""); setSubject("");
+  }
+
+  const lastIsEmptyAssistant =
+    streaming && messages.length > 0 && messages[messages.length - 1].role === "assistant" && messages[messages.length - 1].content === "";
+
   return (
     <div className="min-h-screen bg-background">
       <GoldBackdrop />
       <SiteHeader />
-      <main className="max-w-5xl mx-auto px-6 lg:px-10 py-16">
-        <div className="flex justify-center mb-10">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-violet-200 bg-violet-50 dark:bg-violet-950/20 dark:border-violet-800 text-xs font-semibold text-violet-600 dark:text-violet-400 tracking-wide">
-            <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
-            {tt.phase}
-          </span>
-        </div>
-
-        <div className="text-center mb-16">
+      <main className="max-w-3xl mx-auto px-6 lg:px-10 py-14">
+        <div className="text-center mb-10">
           <div className="flex justify-center mb-5">
-            <div className="w-20 h-20 rounded-3xl flex items-center justify-center bg-violet-100 dark:bg-violet-950/30">
-              <StudyTwinIcon className="w-10 h-10 text-violet-500" />
+            <div className="w-20 h-20 rounded-3xl flex items-center justify-center" style={{ background: "color-mix(in oklab,var(--gold) 15%,var(--beige))" }}>
+              <StudyTwinIcon className="w-10 h-10 text-[var(--gold-deep)]" />
             </div>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-ink mb-4 leading-tight">
-            {tt.titleLead}{" "}
+            {tp.titleLead}{" "}
             <span className="font-display italic" style={{ background: "var(--gradient-gold)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              {tt.titleAccent}
+              {tp.titleAccent}
             </span>
           </h1>
-          <p className="text-lg text-foreground/60 max-w-xl mx-auto leading-relaxed">
-            {tt.subtitle}
-          </p>
+          <p className="text-lg text-foreground/60 max-w-xl mx-auto leading-relaxed">{tp.subtitle}</p>
         </div>
 
-        <PremiumGate toolName={`${tt.titleLead} ${tt.titleAccent}`}>
-          {/* Mock conversation */}
-          <div className="mb-12">
-            <MockConversation />
-          </div>
-
-          <div className="rounded-3xl border-2 border-violet-100 dark:border-violet-900/30 p-10 md:p-14 text-center mb-12 card-shadow">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-[var(--beige)] text-[var(--gold-deep)]">
-              <RocketIcon className="w-8 h-8" />
+        <PremiumGate toolName={`${tp.titleLead} ${tp.titleAccent}`}>
+          {!started ? (
+            <div className="rounded-3xl border border-border/60 bg-card p-6 md:p-8 card-shadow">
+              <label className="text-sm font-semibold text-ink block mb-2">{tp.subjectLabel}</label>
+              <input
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") start(); }}
+                placeholder={tp.subjectPlaceholder}
+                className="w-full rounded-xl border border-border/70 bg-background px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--gold-soft)] transition-colors mb-4"
+              />
+              <button
+                onClick={start}
+                disabled={!subject.trim()}
+                className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-50 transition-all hover:scale-[1.01]"
+                style={{ background: "var(--gradient-gold)" }}
+              >
+                {tp.startBtn}
+              </button>
+              <p className="text-xs text-muted-foreground mt-3">{tp.introTip}</p>
             </div>
-            <h2 className="text-2xl font-bold text-ink mb-3">{tt.launchTitle}</h2>
-            <p className="text-foreground/60 max-w-md mx-auto mb-8 text-sm leading-relaxed">
-              {tt.launchBody}
-            </p>
-            <Link href="/ai-assistant"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl text-foreground font-semibold border border-border/70 hover:bg-accent transition-all">
-              {tt.tryAiChat}
-            </Link>
-          </div>
-
-          <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground font-semibold text-center mb-8">{tt.whatsComing}</p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {tt.features.map((f, i) => (
-                <div key={f.title} className="rounded-2xl border border-border/50 bg-card p-6 card-shadow opacity-80">
-                  <div className="text-2xl mb-3">{FEATURE_ICONS[i]}</div>
-                  <h3 className="font-semibold text-ink text-sm mb-1.5">{f.title}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
-                </div>
-              ))}
+          ) : (
+            <div className="rounded-3xl border border-border/60 bg-card card-shadow flex flex-col" style={{ height: "min(70vh, 560px)" }}>
+              <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-4">
+                {messages.map((m, i) => (
+                  <div key={i} className={`flex gap-2.5 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 text-white" style={{ background: m.role === "user" ? "color-mix(in oklab,var(--gold-deep) 70%, #000)" : "var(--gradient-gold)" }}>
+                      {m.role === "user" ? tp.meAvatar : tp.aiAvatar}
+                    </div>
+                    <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${m.role === "user" ? "bg-[var(--beige)] text-ink" : "bg-muted/50 text-foreground/90"}`}>
+                      {m.content || (lastIsEmptyAssistant && i === messages.length - 1 ? <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Spinner /> {tp.thinking}</span> : m.content)}
+                    </div>
+                  </div>
+                ))}
+                {error && <p className="text-sm text-red-600 dark:text-red-400 text-center">{error}</p>}
+              </div>
+              <div className="border-t border-border/50 p-3 flex items-center gap-2">
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") send(); }}
+                  disabled={streaming}
+                  placeholder={tp.inputPlaceholder}
+                  className="flex-1 rounded-xl border border-border/70 bg-background px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--gold-soft)] transition-colors disabled:opacity-60"
+                />
+                <button
+                  onClick={send}
+                  disabled={streaming || !input.trim()}
+                  className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-50 transition-all"
+                  style={{ background: "var(--gradient-gold)" }}
+                >
+                  {tp.send}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
+
+          {started && (
+            <div className="text-center mt-4">
+              <button onClick={end} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                {tp.endSession}
+              </button>
+            </div>
+          )}
         </PremiumGate>
       </main>
       <SiteFooter />

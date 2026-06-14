@@ -171,6 +171,33 @@ export function parseJsonReply<T>(raw: string): T | null {
   }
 }
 
+export interface StudySession {
+  id: number;
+  topic: string | null;
+  quizType: string;
+  totalQuestions: number;
+  correctAnswers: number;
+  scorePercent: number;
+  durationSeconds: number;
+  createdAt: string;
+}
+
+/**
+ * Fetch the signed-in user's recent study sessions. Throws Error("connection")
+ * on network failure, Error("failed") on a non-OK response.
+ */
+export async function fetchStudyHistory(limit = 30): Promise<StudySession[]> {
+  let resp: Response;
+  try {
+    resp = await fetch(`/api/learning/history?limit=${limit}`, { headers: authHeaders() });
+  } catch {
+    throw new Error("connection");
+  }
+  if (!resp.ok) throw new Error("failed");
+  const data = (await resp.json()) as { sessions?: StudySession[] };
+  return data.sessions ?? [];
+}
+
 /** Log a premium-analytics event (best-effort, never throws). */
 export async function logLearningEvent(eventType: string, metadata?: Record<string, unknown>): Promise<void> {
   try {

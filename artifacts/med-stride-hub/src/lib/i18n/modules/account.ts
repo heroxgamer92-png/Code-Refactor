@@ -97,6 +97,7 @@ export const account = {
         focus: { label: "Focus Mode", desc: "Pomodoro timer" },
         community: { label: "Community", desc: "Ask & discuss" },
         studyProfile: { label: "Study Profile", desc: "Your analytics" },
+        history: { label: "Study History", desc: "Revisit past sessions" },
       },
       badges: {
         first_login: "First Login",
@@ -209,6 +210,7 @@ export const account = {
         focus: { label: "وضع التركيز", desc: "مؤقّت بومودورو" },
         community: { label: "المجتمع", desc: "اسأل وناقش" },
         studyProfile: { label: "ملف المذاكرة", desc: "تحليلاتك" },
+        history: { label: "سجل المذاكرة", desc: "راجع جلساتك السابقة" },
       },
       badges: {
         first_login: "أول تسجيل دخول",

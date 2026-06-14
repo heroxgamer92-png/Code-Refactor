@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoldBackdrop } from "@/components/GoldBackdrop";
 import { PremiumGate } from "@/components/PremiumGate";
-import { StudyFlowIcon, LightbulbIcon, ProfileIcon } from "@/components/ToolIcons";
+import { StudyFlowIcon, LightbulbIcon, ProfileIcon, ClockIcon } from "@/components/ToolIcons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { aiGenerate, recordQuizResult, mcqCorrectIndex, type MCQ, type StudyBrief } from "@/lib/ai/aiTools";
 
@@ -23,6 +23,7 @@ function Spinner() {
 export function StudyFlowPage() {
   const { t } = useI18n();
   const tf = t.studyFlow;
+  const th = t.studyHistory;
 
   const [step, setStep] = useState<Step>("input");
   const [subject, setSubject] = useState("");
@@ -313,6 +314,9 @@ export function StudyFlowPage() {
                 </button>
                 <Link href="/study-profile" className="flex items-center gap-2 px-6 py-3 rounded-xl border border-border/60 text-sm font-semibold text-foreground hover:bg-accent transition-colors">
                   <ProfileIcon className="w-4 h-4" /> {tf.viewProfile}
+                </Link>
+                <Link href="/study-history" className="flex items-center gap-2 px-6 py-3 rounded-xl border border-border/60 text-sm font-semibold text-foreground hover:bg-accent transition-colors">
+                  <ClockIcon className="w-4 h-4" /> {th.viewHistory}
                 </Link>
               </div>
             </div>

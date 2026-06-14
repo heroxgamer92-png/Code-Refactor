@@ -8,7 +8,7 @@ import { GoldBackdrop } from "@/components/GoldBackdrop";
 import {
   AIAssistantIcon, FlashcardIcon, FocusIcon, ForumIcon,
   StudyFlowIcon, PlannerIcon, StudyTwinIcon, ExamPanicIcon,
-  FlameIcon, BoltIcon, StarIcon, CalendarIcon, MedalIcon, ChartIcon,
+  FlameIcon, BoltIcon, StarIcon, CalendarIcon, MedalIcon, ChartIcon, ClockIcon,
 } from "@/components/ToolIcons";
 
 interface DashboardStats {
@@ -47,6 +47,7 @@ const QUICK_TOOLS = [
   { icon: <FocusIcon className="w-7 h-7" />, key: "focus", href: "/focus", color: "#10b981" },
   { icon: <ForumIcon className="w-7 h-7" />, key: "community", href: "/forum", color: "#f59e0b" },
   { icon: <ChartIcon className="w-7 h-7" />, key: "studyProfile", href: "/study-profile", color: "var(--gold-deep)" },
+  { icon: <ClockIcon className="w-7 h-7" />, key: "history", href: "/study-history", color: "#64748b" },
 ] as const;
 
 export function DashboardPage() {

@@ -200,6 +200,41 @@ router.post("/learning/event", requireAuth, async (req, res) => {
 });
 
 /**
+ * GET /api/learning/history — the signed-in user's recent study sessions
+ * (completed quiz attempts). Available to all authenticated users so they can
+ * revisit what they have studied. Optional `limit` query param (1-100).
+ */
+router.get("/learning/history", requireAuth, async (req, res) => {
+  try {
+    const uid = req.user!.userId;
+    const limit = clampInt(req.query.limit, 1, 100, 30);
+    const { rows } = await pool.query(
+      `SELECT id, topic, quiz_type, total_questions, correct_answers,
+              score_percent, duration_seconds, created_at
+       FROM quiz_results
+       WHERE user_id = $1
+       ORDER BY created_at DESC
+       LIMIT $2`,
+      [uid, limit],
+    );
+    const sessions = rows.map((r) => ({
+      id: r.id,
+      topic: r.topic as string | null,
+      quizType: r.quiz_type as string,
+      totalQuestions: Number(r.total_questions),
+      correctAnswers: Number(r.correct_answers),
+      scorePercent: Number(r.score_percent),
+      durationSeconds: Number(r.duration_seconds ?? 0),
+      createdAt: r.created_at,
+    }));
+    return res.json({ sessions });
+  } catch (err) {
+    req.log.error({ err }, "learning history error");
+    return res.status(500).json({ error: "server_error" });
+  }
+});
+
+/**
  * GET /api/learning/profile — premium-gated aggregated study profile.
  * Returns sessions completed, files uploaded, quiz performance, mastery by
  * topic, and a 30-day progress-over-time series.
